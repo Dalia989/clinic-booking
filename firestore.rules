@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Security rules for the appointments collection.
+//
+// Unit 4 made the point the clinic depends on here: a sign-in screen cannot
+// protect a database. Hiding the admin card on the home screen is presentation
+// only, and these rules are what actually decide who may write. They are
+// written deny-by-default, which is how Firestore behaves when no rule matches.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Staff accounts are the ones issued on the clinic domain. In a live
+    // deployment the role would be a custom claim or a document in a staff
+    // collection rather than a pattern on the email address; that is written up
+    // in the report as future work and not claimed as implemented.
+    function isStaff() {
+      return isSignedIn()
+        && request.auth.token.email.matches('.*@alnoorclinic[.]om');
+    }
+
+    // Keeps a malformed or oversized document out of the collection even if it
+    // comes from a signed-in account.
+    function isWellFormed(data) {
+      return data.keys().hasAll([
+               'patientName', 'fileNumber', 'phone', 'department',
+               'date', 'slots', 'serviceType', 'insured', 'totalFee'
+             ])
+        && data.patientName is string
+        && data.patientName.size() >= 3
+        && data.patientName.size() <= 80
+        && data.fileNumber is string
+        && data.phone is string
+        && data.department is string
+        && data.slots is int
+        && data.slots >= 1
+        && data.slots <= 8
+        && data.totalFee is number
+        && data.totalFee >= 0;
+    }
+
+    match /appointments/{appointmentId} {
+
+      // REPORT VIEW shows every appointment, which the brief asks for, so any
+      // signed-in account may read the collection. Narrowing this to the
+      // patient's own records is listed among the recommendations.
+      allow read: if isSignedIn();
+
+      // A booking records who took it, and the caller cannot write someone
+      // else's name into that field.
+      allow create: if isSignedIn()
+        && isWellFormed(request.resource.data)
+        && request.resource.data.createdBy == request.auth.token.email;
+
+      // Changing or removing a stored record is a reception desk action.
+      allow update: if isStaff() && isWellFormed(request.resource.data);
+      allow delete: if isStaff();
+    }
+  }
+}
