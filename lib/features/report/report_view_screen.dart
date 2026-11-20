@@ -170,7 +170,7 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
                                 Text(
                                   '${record.department} · '
                                   '${_dateFormat.format(record.date)} · '
-                                  '${record.slots} slots '
+                                  '${Clinic.slotLabel(record.slots)} '
                                   '(${record.minutes} min)',
                                   style: const TextStyle(fontSize: 12.5),
                                 ),

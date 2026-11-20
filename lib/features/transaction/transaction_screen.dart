@@ -469,8 +469,11 @@ class _FeeSummary extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: ClinicTheme.gapSmall),
-          _row('Duration',
-              '${breakdown.slots} slots (${breakdown.minutes} minutes)'),
+          _row(
+            'Duration',
+            '${Clinic.slotLabel(breakdown.slots)} '
+            '(${Clinic.minuteLabel(breakdown.minutes)})',
+          ),
           _row('Rate',
               '${money(breakdown.serviceType.feePerSlot)} per slot'),
           _row('Subtotal', money(breakdown.subtotal)),

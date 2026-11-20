@@ -36,4 +36,13 @@ class Clinic {
   static const double insuranceDiscountRate = 0.20;
 
   static const String currency = 'OMR';
+
+  /// Reads a duration without the "1 slots" slip that a plain interpolation
+  /// produces. The booking screen, the report list and the record screen all
+  /// show durations, so the wording is decided once here.
+  static String slotLabel(int slots) =>
+      slots == 1 ? '1 slot' : '$slots slots';
+
+  static String minuteLabel(int minutes) =>
+      minutes == 1 ? '1 minute' : '$minutes minutes';
 }

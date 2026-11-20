@@ -152,7 +152,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                         ),
                         _lockedField(
                           'Duration',
-                          '${_record.slots} slots (${_record.minutes} minutes)',
+                          '${Clinic.slotLabel(_record.slots)} '
+                          '(${Clinic.minuteLabel(_record.minutes)})',
                         ),
                         _lockedField(
                           'Consultation type',
