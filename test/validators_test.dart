@@ -1,10 +1,6 @@
 import 'package:clinic_booking/domain/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Unit tests for the input validation the brief asks for.
-///
-/// A validator is correct when it accepts what it should and rejects what it
-/// should, so each rule is tested from both sides.
 void main() {
   group('name', () {
     test('TC-15 a normal name is accepted', () {

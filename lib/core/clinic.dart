@@ -1,14 +1,10 @@
-/// Everything about the clinic itself sits in one place.
-///
-/// The brief asks for the organisation name in the frame header of every
-/// screen, so the name is read from here instead of being retyped. Changing
-/// the clinic details later means editing this file only.
+/// Clinic details and rates.
 library;
 
 class Clinic {
   const Clinic._();
 
-  /// Shown in the AppBar of every screen (brief, page 5).
+  /// Shown in the header of every screen.
   static const String name = 'Al Noor Family Clinic';
   static const String shortName = 'Al Noor';
   static const String tagline = 'Family medicine and outpatient care, Muscat';
@@ -37,9 +33,7 @@ class Clinic {
 
   static const String currency = 'OMR';
 
-  /// Reads a duration without the "1 slots" slip that a plain interpolation
-  /// produces. The booking screen, the report list and the record screen all
-  /// show durations, so the wording is decided once here.
+  /// Avoids writing "1 slots".
   static String slotLabel(int slots) =>
       slots == 1 ? '1 slot' : '$slots slots';
 

@@ -1,10 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// Who is signed in, and what the clinic lets them do.
-///
-/// Unit 4 drew the line between authentication and authorisation: signing in
-/// proves identity, and the role decides which screens open. The clinic has
-/// two roles, and the admin one is what guards the record management screen.
+/// Sign in, registration and the user role.
 enum ClinicRole { patient, admin }
 
 class ClinicUser {
@@ -23,8 +19,7 @@ class ClinicUser {
   bool get isAdmin => role == ClinicRole.admin;
 }
 
-/// Raised when sign-in or registration fails, carrying a message written for
-/// the person at the screen rather than a Firebase error code.
+/// Raised when sign in fails.
 class AuthFailure implements Exception {
   const AuthFailure(this.message);
 
@@ -48,12 +43,7 @@ abstract class AuthService {
   String get backendLabel;
 }
 
-/// Firebase Authentication, email and password provider.
-///
-/// The role is decided by the email domain: an address at the clinic domain is
-/// treated as staff. A production clinic would store the role in Firestore and
-/// protect it with a security rule, which is noted in the report as future
-/// work rather than claimed as implemented.
+/// Firebase Authentication with email and password.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService({FirebaseAuth? auth})
       : _auth = auth ?? FirebaseAuth.instance;
@@ -115,8 +105,7 @@ class FirebaseAuthService implements AuthService {
     );
   }
 
-  /// Firebase returns codes such as wrong-password. Showing the code to a
-  /// receptionist is useless, so each one is turned into a sentence.
+  /// Turns a Firebase error code into a sentence.
   String _readableMessage(FirebaseAuthException error) {
     switch (error.code) {
       case 'invalid-email':
@@ -139,13 +128,7 @@ class FirebaseAuthService implements AuthService {
   }
 }
 
-/// Offline stand-in used by the tests and by a first run made before the
-/// Firebase project exists.
-///
-/// It behaves like the real service in the ways the screens depend on: a
-/// duplicate registration is refused, a wrong password for a known account is
-/// refused, and the clinic domain still decides the role. Accounts live in a
-/// map and disappear when the app closes.
+/// Offline stand in, used by the tests.
 class LocalAuthService implements AuthService {
   final Map<String, _LocalAccount> _accounts = <String, _LocalAccount>{};
 

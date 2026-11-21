@@ -10,17 +10,6 @@ import '../../domain/appointment.dart';
 import '../../domain/fee_calculator.dart';
 import '../../domain/validators.dart';
 
-/// The UPDATE screen, built to the letter of the brief:
-///
-///   "Upon opening the UI, all fields should not be enabled to make any
-///    changes and when updating a record, a UI or an input box can be used to
-///    make the changes."
-///
-/// So the record opens read only. Every field is a real form field, disabled,
-/// which is why it reads as a locked record rather than as plain text. The
-/// UPDATE button opens a separate input dialog; nothing is written until that
-/// dialog is saved, and the fee is recalculated from the edited values rather
-/// than carried over.
 class AppointmentDetailScreen extends StatefulWidget {
   const AppointmentDetailScreen({
     required this.appointment,
@@ -94,8 +83,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Returning whether anything changed lets the admin list reload only when
-    // there is a reason to.
     return PopScope<Object?>(
       canPop: true,
       onPopInvokedWithResult: (bool didPop, Object? result) {},
@@ -223,8 +210,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: ClinicTheme.gap),
       child: TextFormField(
-        // The controller is rebuilt from the record each time, so a successful
-        // update is reflected here immediately.
         controller: TextEditingController(text: value),
         enabled: false,
         decoration: InputDecoration(labelText: label),
@@ -233,11 +218,6 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
   }
 }
 
-/// The input box the brief allows for making the change.
-///
-/// It is a dialog rather than a second full screen so the locked record stays
-/// visible behind it, which makes the before and after obvious during a
-/// demonstration.
 class _EditAppointmentDialog extends StatefulWidget {
   const _EditAppointmentDialog({required this.record});
 
@@ -316,8 +296,7 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
         insured: _insured,
       );
 
-      // The fee is recalculated here. Saving an edited duration while keeping
-      // the old total would leave the record disagreeing with itself.
+      // Recalculate the fee from the edited values.
       Navigator.of(context).pop(
         widget.record.copyWith(
           patientName: _nameController.text.trim(),

@@ -1,19 +1,7 @@
 import '../domain/appointment.dart';
 import 'appointment_repository.dart';
 
-/// A stand-in store that keeps appointments in a list for the lifetime of the
-/// process.
-///
-/// It exists for two honest reasons and no others:
-///
-///   1. the widget tests need a repository that answers instantly and leaves
-///      nothing behind, and
-///   2. the screens can be opened and demonstrated before the Firebase
-///      project has been created.
-///
-/// It is not the web service the brief asks for, and the admin screen says so
-/// on the face of it by printing [backendLabel]. Nothing is persisted: close
-/// the app and the list is gone.
+/// In memory store, used by the tests.
 class LocalAppointmentRepository implements AppointmentRepository {
   LocalAppointmentRepository({List<Appointment>? seed})
       : _records = <Appointment>[...?seed];

@@ -2,11 +2,7 @@ import 'package:clinic_booking/core/clinic.dart';
 import 'package:clinic_booking/domain/fee_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Unit tests for the Calculate button's arithmetic.
-///
-/// Unit 5 described a unit test as arrange, act, assert, with the invalid and
-/// boundary values included rather than only the happy path. The calculator is
-/// tested directly here: no widgets are built and no database is touched.
+/// Unit tests for the fee calculation.
 void main() {
   const FeeCalculator calculator = FeeCalculator();
 
@@ -109,8 +105,7 @@ void main() {
     });
 
     test('TC-09 the discounted total is rounded to three decimals', () {
-      // Three specialist slots is 24.000, and the discount is 4.800, which is
-      // the case that would expose a floating point remainder.
+      // 24.000 less 4.800.
       final FeeBreakdown result = calculator.calculate(
         slots: 3,
         serviceType: ServiceType.specialist,

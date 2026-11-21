@@ -11,12 +11,7 @@ import 'package:clinic_booking/features/transaction/transaction_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Widget tests: the screens driven the way a user drives them.
-///
-/// Unit 5 described the method used here. The screen is rendered with
-/// pumpWidget, text is entered and buttons are tapped through WidgetTester,
-/// the frame is advanced so the rebuilt interface appears, and the assertion
-/// is made against what is visible rather than against a private field.
+/// Widget tests for the screens.
 void main() {
   const ClinicUser receptionist = ClinicUser(
     uid: 'test-admin',
@@ -25,8 +20,7 @@ void main() {
     role: ClinicRole.admin,
   );
 
-  /// The test window is widened so the whole form is laid out at once and no
-  /// assertion fails merely because a button sits below the fold.
+  /// Wide test window so the whole form fits.
   Future<void> openScreen(WidgetTester tester, Widget screen) async {
     tester.view.physicalSize = const Size(1100, 2200);
     tester.view.devicePixelRatio = 1.0;
@@ -39,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Fills the appointment form with values that pass every validator.
+  /// Fills the form with valid values.
   Future<void> fillBookingForm(
     WidgetTester tester, {
     String name = 'Maryam Al Hinai',
@@ -63,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Opens the date picker and accepts the date it opens on, which is today.
+  /// Picks today from the date picker.
   Future<void> chooseToday(WidgetTester tester) async {
     await tester.tap(find.text('Choose a date'));
     await tester.pumpAndSettle();
@@ -429,7 +423,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Maximum 8 slots in one visit.'), findsOneWidget);
-      // The dialog stays open and nothing was written.
+      // Nothing written, dialog still open.
       expect(find.text('Edit appointment'), findsOneWidget);
       expect((await repository.fetchAll()).single.slots, 2);
     });

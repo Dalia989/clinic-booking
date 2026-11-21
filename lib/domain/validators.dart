@@ -1,17 +1,10 @@
-/// Field rules for every form in the application.
-///
-/// A Flutter validator returns null when the value is acceptable and an error
-/// message when it is not, which is the pattern taught in Unit 2. Collecting
-/// the rules here keeps the same message on every screen and lets the unit
-/// tests check each rule without building a screen.
+/// Field rules for every form.
 library;
 
 class Validators {
   const Validators._();
 
-  /// Patient and staff names. Three characters is the shortest real name the
-  /// clinic has on file, and digits are rejected because a name field that
-  /// accepts 12345 produces unusable records.
+  /// Names: no digits, at least three characters.
   static String? name(String? value) {
     final String text = (value ?? '').trim();
     if (text.isEmpty) {
@@ -38,8 +31,7 @@ class Validators {
     return null;
   }
 
-  /// Checked loosely on purpose: the aim is to catch a missing @ or a missing
-  /// domain, not to reject an address that is unusual but legitimate.
+  /// Catches a missing at sign or domain.
   static String? email(String? value) {
     final String text = (value ?? '').trim();
     if (text.isEmpty) {
@@ -51,8 +43,7 @@ class Validators {
     return null;
   }
 
-  /// Firebase Authentication refuses anything under six characters. Eight with
-  /// a digit is asked for here because the account opens patient records.
+  /// At least eight characters, letters and numbers.
   static String? password(String? value) {
     final String text = value ?? '';
     if (text.isEmpty) {
@@ -78,8 +69,7 @@ class Validators {
     return null;
   }
 
-  /// The clinic file number printed on the patient card: two letters then four
-  /// digits, for example AN1042.
+  /// The file number on the patient card: two letters then four digits.
   static String? fileNumber(String? value) {
     final String text = (value ?? '').trim().toUpperCase();
     if (text.isEmpty) {
@@ -91,9 +81,7 @@ class Validators {
     return null;
   }
 
-  /// Slots are validated twice: here for the form, and again inside
-  /// FeeCalculator for the Calculate button. The duplication is deliberate,
-  /// because the calculator is also reachable from the tests.
+  /// Checked here and again in FeeCalculator.
   static String? slots(String? value, {required int maxSlots}) {
     final String text = (value ?? '').trim();
     if (text.isEmpty) {
@@ -112,8 +100,7 @@ class Validators {
     return null;
   }
 
-  /// An appointment cannot be booked for a day that has already passed. The
-  /// comparison is made on the date only, so booking later today is allowed.
+  /// No booking in the past.
   static String? appointmentDate(DateTime? value) {
     if (value == null) {
       return 'Choose the appointment date.';

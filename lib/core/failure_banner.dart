@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// One place for a failed request or a rejected calculation to be reported, so
-/// the wording, the icon and the colour are identical on every screen.
-///
-/// Unit 3 made the point that a failure state has to keep the user's input and
-/// explain what to do next, which is why this is a banner above the form
-/// rather than a dialog that has to be dismissed before the fields are
-/// visible again.
+/// Red banner for a failure.
 class FailureBanner extends StatelessWidget {
   const FailureBanner({required this.message, super.key});
 
@@ -39,8 +33,7 @@ class FailureBanner extends StatelessWidget {
   }
 }
 
-/// The same shape for a confirmed action, used after INSERT, UPDATE and
-/// DELETE so success is as visible as failure.
+/// Green banner for a success.
 class SuccessBanner extends StatelessWidget {
   const SuccessBanner({required this.message, super.key});
 

@@ -2,13 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'clinic.dart';
 
-/// The header used by every screen.
-///
-/// Page 5 of the brief asks for the company name in the frame header, so no
-/// screen builds its own AppBar: they all call this, and the clinic name is
-/// always the first thing in it. The screen name sits underneath as a
-/// subtitle, which keeps the clinic name in the same place on every screen
-/// instead of being replaced by it.
+/// Shared header with the clinic name.
 class ClinicAppBar extends StatelessWidget implements PreferredSizeWidget {
   const ClinicAppBar({required this.screenTitle, this.actions, super.key});
 

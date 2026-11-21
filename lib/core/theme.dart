@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The clinic's own look: a deep teal taken from the signage, a warm amber for
-/// anything that needs attention, and a near-white background so printed
-/// patient lists stay readable on a bright reception desk.
-///
-/// The brief asks for a layout, style and colour scheme of my own, so none of
-/// the Material default colour seeds are used.
+/// Colours, spacing and control styles.
 class ClinicTheme {
   const ClinicTheme._();
 
@@ -16,14 +11,12 @@ class ClinicTheme {
   static const Color ink = Color(0xFF1C2B2A);
   static const Color danger = Color(0xFFA4262C);
 
-  /// Spacing is kept to one scale so screens line up with each other.
+  /// One spacing scale for every screen.
   static const double gapSmall = 8;
   static const double gap = 16;
   static const double gapLarge = 24;
 
-  /// Forms are limited to this width. On a phone it has no effect; on a wide
-  /// window it stops a text field stretching to 1200 pixels, which Unit 3
-  /// flagged as a readability problem.
+  /// Maximum form width on a wide screen.
   static const double formMaxWidth = 460;
 
   static ThemeData build() {
@@ -60,9 +53,6 @@ class ClinicTheme {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: teal, width: 2),
         ),
-        // A disabled field has to look disabled: the UPDATE screen opens with
-        // every field locked, and the grey fill is what tells the user why
-        // typing does nothing.
         disabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: Color(0xFFE1E5E4)),

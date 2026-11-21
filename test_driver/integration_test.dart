@@ -2,12 +2,7 @@ import 'dart:io';
 
 import 'package:integration_test/integration_test_driver_extended.dart';
 
-/// Driver for the on-device run.
-///
-/// Every screenshot the test asks for is written into the project's
-/// screenshots folder, which is where the images used in the report come
-/// from. Taking them this way rather than by hand means the same run can be
-/// repeated and the figures regenerated after a change to a screen.
+/// Driver: saves each screenshot to screenshots/.
 Future<void> main() async {
   await integrationDriver(
     onScreenshot: (

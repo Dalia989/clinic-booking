@@ -12,29 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-/// The end to end run: one journey through the application on a real device,
-/// against a real Cloud Firestore and a real Firebase Authentication.
-///
-/// Unit 5 separated the three kinds of test. The unit tests check the fee
-/// arithmetic and the validators, the widget tests drive single screens
-/// against an in-memory store, and this integration test exercises the
-/// complete save and reload journey across screens with the database
-/// attached. It is also what produces the interface figures used in the
-/// report, so the images in the document are the running application rather
-/// than a mock-up.
-///
-/// Run it with the emulator suite started and an Android device attached:
-///
-///   flutter drive --driver=test_driver/integration_test.dart \
-///                 --target=integration_test/app_flow_test.dart \
-///                 --dart-define=USE_EMULATOR=true \
-///                 --dart-define=EMULATOR_HOST=10.0.2.2
+/// End to end test on a device.
 void main() {
   final IntegrationTestWidgetsFlutterBinding binding =
       IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // 10.0.2.2 is how an Android emulator reaches the host machine, so this is
-  // the address of the Firestore and Authentication emulators running here.
+  // Host machine, seen from the Android emulator.
   const String host =
       String.fromEnvironment('EMULATOR_HOST', defaultValue: '10.0.2.2');
 
@@ -51,28 +34,18 @@ void main() {
     authService = FirebaseAuthService();
     repository = FirestoreAppointmentRepository();
 
-    // Android needs the Flutter surface converted before a screenshot can be
-    // taken. Without this call takeScreenshot returns a blank image.
+    // Needed before taking screenshots on Android.
     await binding.convertFlutterSurfaceToImage();
   });
 
-  /// Advances a fixed number of frames instead of waiting for the interface
-  /// to go completely still.
-  ///
-  /// pumpAndSettle waits until no frame is scheduled, and on a device that
-  /// never happens while the soft keyboard is sliding or an indicator is
-  /// spinning. The first attempt at this run hung on exactly that: the login
-  /// screen rendered a frame every 116 ms and the test waited for silence
-  /// that was not coming. Pumping a bounded number of frames is enough for
-  /// the work these screens do between steps.
+  /// Pumps a set number of frames.
   Future<void> settle(WidgetTester tester, {int frames = 14}) async {
     for (int i = 0; i < frames; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
   }
 
-  /// Closes the soft keyboard so the layout stops moving and the buttons
-  /// return to where they were measured.
+  /// Closes the keyboard.
   Future<void> dismissKeyboard(WidgetTester tester) async {
     tester.binding.focusManager.primaryFocus?.unfocus();
     await settle(tester, frames: 6);
@@ -85,20 +58,14 @@ void main() {
     await dismissKeyboard(tester);
   }
 
-  /// Taps a control after making sure it is actually on screen.
-  ///
-  /// The appointment form is taller than a phone screen, so the row of
-  /// buttons at the bottom starts outside the viewport. A tap aimed at a
-  /// widget laid out below the fold never reaches it, which an earlier run
-  /// showed plainly: the form filled in correctly and then Calculate appeared
-  /// to do nothing at all.
+  /// Scrolls a control into view, then taps it.
   Future<void> tapWidget(WidgetTester tester, Finder finder) async {
     await dismissKeyboard(tester);
     try {
       await tester.ensureVisible(finder);
       await settle(tester, frames: 6);
     } on StateError {
-      // Dialogs and short screens have no scrollable ancestor to move.
+      // Not inside a scrollable.
     }
     await tester.tap(finder);
     await settle(tester);
@@ -107,14 +74,6 @@ void main() {
   testWidgets('a receptionist books, lists, edits and removes a booking',
       (WidgetTester tester) async {
     // ------------------------------------------------------------------ setup
-    // Two records are written straight to the database so the report view has
-    // something to show besides the booking made through the interface.
-    //
-    // The seeding has to sign in first. The security rules refuse a create
-    // from an unauthenticated caller, and the first run of this test proved
-    // it: the write failed with permission-denied before any account existed.
-    // That is the rule doing its job, so the test works with it rather than
-    // the rules being loosened to suit the test.
     final int stamp = DateTime.now().millisecondsSinceEpoch;
     final String staffEmail = 'reception+$stamp@alnoorclinic.om';
     final String seedEmail = 'records+$stamp@alnoorclinic.om';
@@ -124,8 +83,6 @@ void main() {
       email: seedEmail,
       password: 'clinic24',
     );
-    // The rule binds ownership to the account identifier, so the seeded
-    // records have to carry the identifier of the account writing them.
     final String seedUid = seedAccount.user!.uid;
 
     await repository.insert(
@@ -163,8 +120,7 @@ void main() {
       ),
     );
 
-    // The seeding account is signed out so the run really does start at the
-    // login screen.
+    // Start at the login screen.
     await FirebaseAuth.instance.signOut();
 
     await tester.pumpWidget(
@@ -178,7 +134,6 @@ void main() {
     // -------------------------------------------------------------- 01 log in
     await binding.takeScreenshot('01_login_screen');
 
-    // An invalid address is caught before any request leaves the device.
     await fill(tester, 'Email', 'reception.alnoorclinic.om');
     await fill(tester, 'Password', 'clinic24');
     await tapWidget(tester, find.widgetWithText(ElevatedButton, 'Sign in'));
@@ -225,7 +180,6 @@ void main() {
     await fill(tester, 'Number of 15-minute slots', '3');
     await settle(tester);
 
-    // The date picker opens on today, which is inside the allowed range.
     await tapWidget(tester, find.text('Choose a date'));
     await settle(tester);
     await tapWidget(tester, find.text('OK'));
@@ -320,10 +274,6 @@ void main() {
 
   testWidgets('the security rules refuse the owner, another user and no user',
       (WidgetTester tester) async {
-    // Unit 4 asked for exactly these three requests to be tried against the
-    // rules. Each one below is attempted for real against Cloud Firestore and
-    // each one is expected to fail, which is the point: a rule that has only
-    // been read is not a rule that has been tested.
     final int stamp = DateTime.now().millisecondsSinceEpoch;
     final CollectionReference<Map<String, dynamic>> collection =
         FirebaseFirestore.instance.collection('appointments');
@@ -365,7 +315,7 @@ void main() {
     expect(created.id, isNotEmpty,
         reason: 'the account that owns the record may create it');
 
-    // a field the application never writes is refused, even from staff
+    // An unknown field must be refused.
     final Map<String, dynamic> injected =
         booking(staff.user!.uid, staffEmail)..['role'] = 'admin';
     await expectLater(

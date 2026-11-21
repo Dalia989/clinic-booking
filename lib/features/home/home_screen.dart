@@ -11,14 +11,7 @@ import '../auth/login_screen.dart';
 import '../report/report_view_screen.dart';
 import '../transaction/transaction_screen.dart';
 
-/// Where a signed-in user lands.
-///
-/// The screen exists so that authorisation is visible rather than implied:
-/// a patient sees booking and their own report, while the record management
-/// card is built only for a staff account. Unit 4 put it plainly, and the
-/// report repeats it, that hiding a button is presentation and not protection.
-/// The Firestore security rules are what actually stop a patient writing
-/// someone else's record.
+/// Home screen, by role.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     required this.user,
@@ -85,9 +78,6 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: ClinicTheme.gapLarge),
 
-                  // LayoutBuilder is how Unit 3 read the space a parent is
-                  // offering: one column on a phone, two side by side once
-                  // there is room for them.
                   LayoutBuilder(
                     builder: (BuildContext context, BoxConstraints constraints) {
                       final bool wide = constraints.maxWidth > 520;

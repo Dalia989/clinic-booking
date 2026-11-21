@@ -8,12 +8,7 @@ import '../../core/theme.dart';
 import '../../data/appointment_repository.dart';
 import '../../domain/appointment.dart';
 
-/// REPORT VIEW (brief, page 3): display all the data.
-///
-/// The screen shows the four states Unit 4 asked for and nothing is left
-/// implicit: loading while the request is open, an error with a way to retry,
-/// an empty message when the collection has no documents yet, and the table
-/// once records arrive.
+/// REPORT VIEW: displays every stored appointment.
 class ReportViewScreen extends StatefulWidget {
   const ReportViewScreen({required this.repository, super.key});
 
@@ -124,8 +119,6 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
                   ),
                 ),
                 Expanded(
-                  // ListView.builder creates rows as they scroll into view,
-                  // which Unit 5 gave as the way to keep a long list cheap.
                   child: ListView.builder(
                     padding: const EdgeInsets.all(ClinicTheme.gap),
                     itemCount: records.length,

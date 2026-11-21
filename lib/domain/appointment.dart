@@ -1,11 +1,5 @@
 import 'fee_calculator.dart';
 
-/// One booked appointment: the record the seven buttons in the brief insert,
-/// update, delete and display.
-///
-/// The class carries no Firestore types. That keeps the screens and the tests
-/// independent of where the data is stored, and it is why the same model works
-/// against the in-memory repository used while developing.
 class Appointment {
   const Appointment({
     required this.id,
@@ -23,8 +17,7 @@ class Appointment {
     this.createdAt,
   });
 
-  /// Empty until the database assigns one, which is how the UPDATE screen
-  /// tells a new booking apart from an existing record.
+  /// Empty until the database assigns one.
   final String id;
   final String patientName;
   final String fileNumber;
@@ -38,10 +31,6 @@ class Appointment {
   final String createdBy;
 
   /// The account identifier issued by Firebase Authentication.
-  ///
-  /// The email is kept for display, but ownership is bound to this instead.
-  /// An address can be changed; an identifier cannot, which is why the
-  /// security rule checks this field rather than the email.
   final String createdByUid;
 
   final DateTime? createdAt;
@@ -80,8 +69,7 @@ class Appointment {
     );
   }
 
-  /// Shape written to Cloud Firestore. The document id is not repeated inside
-  /// the document, because Firestore already holds it on the document itself.
+  /// Shape written to Cloud Firestore.
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'patientName': patientName,
@@ -100,10 +88,6 @@ class Appointment {
   }
 
   /// Reads a document back.
-  ///
-  /// Unit 4 made the point that decoded data arrives as dynamic values that
-  /// have to be checked, so every field is read defensively here: a record
-  /// saved by an older version of the app must not crash the report screen.
   static Appointment fromMap(String id, Map<String, dynamic> map) {
     return Appointment(
       id: id,

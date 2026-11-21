@@ -8,11 +8,7 @@ import '../../data/auth_service.dart';
 import '../../domain/validators.dart';
 import '../home/home_screen.dart';
 
-/// Register UI (brief, page 2).
-///
-/// Five fields, each with its own rule. The rules live in Validators so the
-/// same message appears here and on every other form, and so each rule can be
-/// unit tested without opening a screen.
+/// Registration screen.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     required this.authService,
@@ -56,8 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // The consent tick is not a TextFormField, so the Form cannot validate it.
-    // It is checked here instead of being quietly ignored.
+    // The Form cannot validate a checkbox.
     if (!_acceptedTerms) {
       setState(() => _failure =
           'Please confirm that the clinic may store these details.');

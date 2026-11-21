@@ -1,7 +1,6 @@
 import '../core/clinic.dart';
 
-/// Which consultation the patient is booked for. The two types are charged at
-/// different rates, which is why the fee calculation needs to know.
+/// Consultation type and its rate.
 enum ServiceType {
   general('General consultation', Clinic.generalFeePerSlot),
   specialist('Specialist consultation', Clinic.specialistFeePerSlot);
@@ -12,11 +11,7 @@ enum ServiceType {
   final double feePerSlot;
 }
 
-/// Raised when the figures handed to the calculator cannot produce a bill.
-///
-/// The brief asks the Calculate button to show error messages, so the message
-/// carried here is written for the receptionist to read on screen rather than
-/// for a developer to read in a console.
+/// Raised when the figures cannot produce a bill.
 class FeeException implements Exception {
   const FeeException(this.message);
 
@@ -26,8 +21,7 @@ class FeeException implements Exception {
   String toString() => message;
 }
 
-/// The result of one calculation, kept together so the screen can show the
-/// working rather than only the final figure.
+/// One calculation and its parts.
 class FeeBreakdown {
   const FeeBreakdown({
     required this.slots,
@@ -49,23 +43,10 @@ class FeeBreakdown {
 }
 
 /// Works out what a visit costs.
-///
-/// The rule the clinic uses is deliberately simple, the same shape as the car
-/// park example in the brief: the bill is the number of quarter-hour slots
-/// multiplied by the rate for that consultation type, less the insurance share
-/// when the patient holds a card.
-///
-///   total = (slots x rate) - insurance discount
-///
-/// Keeping this out of the screen class is what makes it testable: the unit
-/// tests call it directly with no widget tree and no database.
 class FeeCalculator {
   const FeeCalculator();
 
-  /// Reads the text typed into the slots field and turns it into a number.
-  ///
-  /// Returning the parsed value instead of validating inside [calculate] means
-  /// the screen can report a typing mistake differently from a range mistake.
+  /// Reads the slots field as a number.
   int parseSlots(String raw) {
     final String trimmed = raw.trim();
     if (trimmed.isEmpty) {
@@ -107,7 +88,6 @@ class FeeCalculator {
     );
   }
 
-  /// Money is shown to three decimals in Oman, so the arithmetic is rounded to
-  /// baisa before it reaches the screen.
+  /// Omani currency is quoted in baisa.
   double _round(double value) => (value * 1000).round() / 1000;
 }

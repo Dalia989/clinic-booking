@@ -3,17 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../domain/appointment.dart';
 import 'appointment_repository.dart';
 
-/// The Cloud Firestore implementation: the web service the brief asks for.
-///
-/// Appointments live in one top level collection. Each booking is a document
-/// with an automatic id, which is what makes update and delete possible
-/// without searching the collection first.
-///
-///   appointments/{appointmentId}
-///
-/// Firestore is a document database rather than a set of SQL tables, so there
-/// is no CREATE TABLE step: the collection starts existing when the first
-/// document is written.
 class FirestoreAppointmentRepository implements AppointmentRepository {
   FirestoreAppointmentRepository({FirebaseFirestore? firestore})
       : _collection = (firestore ?? FirebaseFirestore.instance)
@@ -46,8 +35,6 @@ class FirestoreAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<List<Appointment>> fetchAll() async {
-    // Ordering on the server rather than in Dart means the report screen shows
-    // the same order no matter which device opened it.
     final QuerySnapshot<Map<String, dynamic>> snapshot =
         await _collection.orderBy('createdAt', descending: true).get();
 

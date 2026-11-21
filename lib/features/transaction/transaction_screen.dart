@@ -13,13 +13,7 @@ import '../../domain/fee_calculator.dart';
 import '../../domain/validators.dart';
 import '../report/report_view_screen.dart';
 
-/// Transaction UI (brief, page 2), and the screen that carries four of the
-/// seven buttons the brief lists: Calculate, INSERT, Reset and Close.
-///
-/// The order is deliberate. The fee is calculated and shown first, the
-/// receptionist reads the amount to the patient, and only then is the record
-/// written to the database. INSERT therefore refuses to save a booking whose
-/// fee has not been calculated, and says why.
+/// Transaction screen: Calculate, INSERT, Reset, REPORT VIEW and Close.
 class TransactionScreen extends StatefulWidget {
   const TransactionScreen({
     required this.user,
@@ -65,8 +59,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
     super.dispose();
   }
 
-  /// Any edit invalidates a fee that was already worked out, otherwise the
-  /// screen could save an amount that no longer matches the fields.
+  /// Any edit discards a fee that was already calculated.
   void _invalidateFee() {
     if (_breakdown != null || _success != null) {
       setState(() {
@@ -311,8 +304,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
                         const SizedBox(height: ClinicTheme.gap),
                         DropdownButtonFormField<ServiceType>(
                           initialValue: _serviceType,
-                          // Without isExpanded the menu sizes itself to the
-                          // widest label and pushes past the form width.
                           isExpanded: true,
                           decoration: InputDecoration(
                             labelText: 'Consultation type',
@@ -372,9 +363,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                         const Divider(),
                         const SizedBox(height: ClinicTheme.gapSmall),
 
-                        // The four buttons this screen owns. Each one is a
-                        // separate callback, which is what the brief means by
-                        // adding trigger events for the different buttons.
+                        // The buttons this screen owns.
                         Wrap(
                           spacing: ClinicTheme.gapSmall,
                           runSpacing: ClinicTheme.gapSmall,
@@ -443,8 +432,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   }
 }
 
-/// Shows the working, not only the total, so the receptionist can explain the
-/// amount at the desk.
+/// Shows the working, not only the total.
 class _FeeSummary extends StatelessWidget {
   const _FeeSummary({required this.breakdown});
 

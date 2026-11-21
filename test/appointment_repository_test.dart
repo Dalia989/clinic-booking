@@ -4,14 +4,7 @@ import 'package:clinic_booking/domain/appointment.dart';
 import 'package:clinic_booking/domain/fee_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests for the four record operations behind INSERT, UPDATE, DELETE and
-/// REPORT VIEW.
-///
-/// They run against the in-memory repository, which implements the same
-/// contract as the Firestore one. That is the point of declaring the contract
-/// as an abstract class: the behaviour the screens depend on can be checked
-/// without a network, and the Firestore implementation is then verified by
-/// running the application against the emulator.
+/// Tests for insert, update, delete and read.
 void main() {
   Appointment sample({String name = 'Maryam Al Hinai', int slots = 2}) {
     return Appointment(
@@ -116,9 +109,7 @@ void main() {
 
   test('TC-47 a document with missing fields does not crash the report view',
       () {
-    // A record written by an earlier version of the app would have no
-    // insurance flag. Unit 4 warned that decoded data has to be checked, so
-    // the model falls back instead of throwing.
+    // An older record has no insurance flag.
     final Appointment restored = Appointment.fromMap(
       'doc-2',
       <String, dynamic>{'patientName': 'Older Record'},

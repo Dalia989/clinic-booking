@@ -4,18 +4,6 @@ import 'package:flutter/services.dart';
 
 import 'clinic.dart';
 
-/// The Close button the brief lists among the seven triggers.
-///
-/// Closing is confirmed first, because a receptionist who is one tap from
-/// losing a half-typed booking deserves the question. What happens after the
-/// confirmation depends on the platform, and pretending otherwise would be a
-/// mistake in the report:
-///
-///   * Android: SystemNavigator.pop() returns to the launcher, which is the
-///     documented way for an app to close itself.
-///   * Web: a page cannot close a tab it did not open, so the application
-///     signs the user out and returns to the login screen instead. The dialog
-///     says so rather than appearing to do nothing.
 class CloseAppAction {
   const CloseAppAction._();
 

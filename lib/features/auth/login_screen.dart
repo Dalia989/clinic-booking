@@ -10,12 +10,7 @@ import '../../domain/validators.dart';
 import '../home/home_screen.dart';
 import 'register_screen.dart';
 
-/// Login UI (brief, page 2).
-///
-/// Two fields, both validated before anything is sent to Firebase
-/// Authentication. The sign-in button is disabled while the request is in
-/// flight, which Unit 3 listed as the submitting state: it stops a second tap
-/// creating a second request.
+/// Login screen.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     required this.authService,
@@ -41,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    // Controllers hold on to listeners, so they are released with the screen.
+    // Release the controllers with the screen.
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -50,8 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _signIn() async {
     setState(() => _failure = null);
 
-    // validate() runs every validator attached to this Form and returns false
-    // if any of them produced a message.
+    // Run every validator on this form.
     if (!_formKey.currentState!.validate()) {
       return;
     }

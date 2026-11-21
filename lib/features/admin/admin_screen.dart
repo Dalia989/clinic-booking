@@ -12,12 +12,7 @@ import '../../domain/appointment.dart';
 import '../report/report_view_screen.dart';
 import 'appointment_detail_screen.dart';
 
-/// Admin UI (brief, page 2): the screen clinic staff use to manage stored
-/// records. It carries DELETE, and it is the way into the record screen that
-/// carries UPDATE.
-///
-/// A deletion is confirmed first and names the patient in the question, because
-/// the row and the button are small and the action cannot be undone.
+/// Where clinic staff manage stored records.
 class AdminScreen extends StatefulWidget {
   const AdminScreen({
     required this.user,

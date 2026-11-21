@@ -13,14 +13,6 @@ import 'features/auth/login_screen.dart';
 import 'firebase_options.dart';
 
 /// Appointment booking for Al Noor Family Clinic.
-///
-/// COMP 30040.2 Mobile Application Development, mini project, Fall 2026.
-///
-/// Where the data goes is decided once, here, before the first screen opens.
-/// Firebase is tried first; if it cannot start, the application falls back to
-/// an in-memory store so the screens can still be opened and shown. Every
-/// screen displays which store is live, so a demonstration is never ambiguous
-/// about whether a record really reached the database.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -32,11 +24,7 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
 
-    // Pointed at the local emulator when started with:
-    //   flutter run --dart-define=USE_EMULATOR=true
-    // Unit 4 covered the hosted service; the emulator is the same Firestore
-    // and the same Authentication running on this machine, which is what
-    // makes the seven buttons demonstrable with no network.
+    // Local emulator when USE_EMULATOR is true.
     if (_useEmulator) {
       await _connectToEmulators();
     }
