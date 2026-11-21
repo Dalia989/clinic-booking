@@ -20,7 +20,7 @@ class ReportViewScreen extends StatefulWidget {
 
 class _ReportViewScreenState extends State<ReportViewScreen> {
   late Future<List<Appointment>> _pending;
-  final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   @override
   void initState() {
@@ -112,8 +112,7 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
                   ),
                   child: Text(
                     '${records.length} appointments · '
-                    'total billed ${totalBilled.toStringAsFixed(3)} '
-                    '${Clinic.currency} · read from '
+                    'total billed ${Clinic.money(totalBilled)} · read from '
                     '${widget.repository.backendLabel}',
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -145,8 +144,7 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${record.totalFee.toStringAsFixed(3)} '
-                                      '${Clinic.currency}',
+                                      Clinic.money(record.totalFee),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: ClinicTheme.tealDark,

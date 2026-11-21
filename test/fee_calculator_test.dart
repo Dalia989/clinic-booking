@@ -156,4 +156,22 @@ void main() {
       expect(() => calculator.parseSlots('1.5'), throwsA(isA<FeeException>()));
     });
   });
+
+  group('Clinic formatting', () {
+    test('TC-67 one slot reads as a slot, not as 1 slots', () {
+      expect(Clinic.slotLabel(1), '1 slot');
+      expect(Clinic.slotLabel(3), '3 slots');
+    });
+
+    test('TC-68 one minute reads as a minute', () {
+      expect(Clinic.minuteLabel(1), '1 minute');
+      expect(Clinic.minuteLabel(45), '45 minutes');
+    });
+
+    test('TC-69 money is written to three decimals with the currency', () {
+      expect(Clinic.money(5), '5.000 OMR');
+      expect(Clinic.money(19.2), '19.200 OMR');
+      expect(Clinic.money(0), '0.000 OMR');
+    });
+  });
 }

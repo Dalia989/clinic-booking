@@ -28,7 +28,7 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   List<Appointment> _records = const <Appointment>[];
   bool _loading = true;
@@ -205,8 +205,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     'File ${record.fileNumber} · '
                                     '${record.department} · '
                                     '${_dateFormat.format(record.date)} · '
-                                    '${record.totalFee.toStringAsFixed(3)} '
-                                    '${Clinic.currency}',
+                                    '${Clinic.money(record.totalFee)}',
                                     style: const TextStyle(fontSize: 12.5),
                                   ),
                                   trailing: Row(

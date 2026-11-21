@@ -33,6 +33,13 @@ class Clinic {
 
   static const String currency = 'OMR';
 
+  /// How the clinic writes a date.
+  static const String datePattern = 'dd/MM/yyyy';
+
+  /// Money is written the same way on every screen.
+  static String money(double amount) =>
+      '${amount.toStringAsFixed(3)} $currency';
+
   /// Avoids writing "1 slots".
   static String slotLabel(int slots) =>
       slots == 1 ? '1 slot' : '$slots slots';

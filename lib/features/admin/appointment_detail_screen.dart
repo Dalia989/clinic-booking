@@ -26,7 +26,7 @@ class AppointmentDetailScreen extends StatefulWidget {
 }
 
 class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
-  final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   late Appointment _record;
   bool _changed = false;
@@ -152,8 +152,7 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                         ),
                         _lockedField(
                           'Total fee',
-                          '${_record.totalFee.toStringAsFixed(3)} '
-                              '${Clinic.currency}',
+                          Clinic.money(_record.totalFee),
                         ),
 
                         if (_error != null) ...<Widget>[
@@ -242,7 +241,7 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
 
   String? _error;
 
-  final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   @override
   void initState() {

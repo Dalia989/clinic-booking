@@ -48,7 +48,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   String? _error;
   String? _success;
 
-  final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   @override
   void dispose() {
@@ -308,8 +308,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           decoration: InputDecoration(
                             labelText: 'Consultation type',
                             helperText:
-                                '${_serviceType.feePerSlot.toStringAsFixed(3)} '
-                                '${Clinic.currency} per slot',
+                                '${Clinic.money(_serviceType.feePerSlot)} '
+                                'per slot',
                             prefixIcon: const Icon(Icons.healing_outlined),
                           ),
                           items: <DropdownMenuItem<ServiceType>>[
@@ -440,9 +440,6 @@ class _FeeSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String money(double value) =>
-        '${value.toStringAsFixed(3)} ${Clinic.currency}';
-
     return Container(
       padding: const EdgeInsets.all(ClinicTheme.gap),
       decoration: BoxDecoration(
@@ -464,12 +461,12 @@ class _FeeSummary extends StatelessWidget {
             '(${Clinic.minuteLabel(breakdown.minutes)})',
           ),
           _row('Rate',
-              '${money(breakdown.serviceType.feePerSlot)} per slot'),
-          _row('Subtotal', money(breakdown.subtotal)),
+              '${Clinic.money(breakdown.serviceType.feePerSlot)} per slot'),
+          _row('Subtotal', Clinic.money(breakdown.subtotal)),
           if (breakdown.hasDiscount)
-            _row('Insurance discount', '- ${money(breakdown.discount)}'),
+            _row('Insurance discount', '- ${Clinic.money(breakdown.discount)}'),
           const Divider(height: 18),
-          _row('Total payable', money(breakdown.total), bold: true),
+          _row('Total payable', Clinic.money(breakdown.total), bold: true),
         ],
       ),
     );
