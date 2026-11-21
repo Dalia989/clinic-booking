@@ -22,12 +22,21 @@ service cloud.firestore {
         && request.auth.token.email.matches('.*@alnoorclinic[.]om');
     }
 
-    // Keeps a malformed or oversized document out of the collection even if it
-    // comes from a signed-in account.
+    // A whitelist, not a minimum. hasOnly refuses a document carrying any
+    // field the application does not write, so an injected key cannot ride
+    // along with an otherwise valid booking. The type and range checks repeat
+    // on the server what the form already checks on the device, because the
+    // form can be bypassed and the rule cannot.
     function isWellFormed(data) {
-      return data.keys().hasAll([
+      return data.keys().hasOnly([
                'patientName', 'fileNumber', 'phone', 'department',
-               'date', 'slots', 'serviceType', 'insured', 'totalFee'
+               'date', 'slots', 'serviceType', 'insured', 'totalFee',
+               'createdBy', 'createdByUid', 'createdAt'
+             ])
+        && data.keys().hasAll([
+               'patientName', 'fileNumber', 'phone', 'department',
+               'date', 'slots', 'serviceType', 'insured', 'totalFee',
+               'createdByUid'
              ])
         && data.patientName is string
         && data.patientName.size() >= 3
@@ -35,9 +44,12 @@ service cloud.firestore {
         && data.fileNumber is string
         && data.phone is string
         && data.department is string
+        && data.date is string
         && data.slots is int
         && data.slots >= 1
         && data.slots <= 8
+        && data.serviceType in ['general', 'specialist']
+        && data.insured is bool
         && data.totalFee is number
         && data.totalFee >= 0;
     }
@@ -49,14 +61,19 @@ service cloud.firestore {
       // patient's own records is listed among the recommendations.
       allow read: if isSignedIn();
 
-      // A booking records who took it, and the caller cannot write someone
-      // else's name into that field.
+      // A booking records who took it, bound to the account identifier rather
+      // than to the email address, and the caller cannot write someone else's
+      // identifier into that field.
       allow create: if isSignedIn()
         && isWellFormed(request.resource.data)
-        && request.resource.data.createdBy == request.auth.token.email;
+        && request.resource.data.createdByUid == request.auth.uid;
 
-      // Changing or removing a stored record is a reception desk action.
-      allow update: if isStaff() && isWellFormed(request.resource.data);
+      // Changing a stored record is a reception desk action, and it cannot
+      // quietly reassign who created the booking.
+      allow update: if isStaff()
+        && isWellFormed(request.resource.data)
+        && request.resource.data.createdByUid == resource.data.createdByUid;
+
       allow delete: if isStaff();
     }
   }

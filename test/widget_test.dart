@@ -57,7 +57,7 @@ void main() {
       phone,
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Number of 15 minute slots'),
+      find.widgetWithText(TextFormField, 'Number of 15-minute slots'),
       slots,
     );
     await tester.pumpAndSettle();
@@ -117,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Enter an 8 digit number starting with 7 or 9.'),
+        find.text('Enter an 8-digit number starting with 7 or 9.'),
         findsOneWidget,
       );
     });
@@ -218,7 +218,7 @@ void main() {
       expect(find.text('Fee calculation'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Number of 15 minute slots'),
+        find.widgetWithText(TextFormField, 'Number of 15-minute slots'),
         '5',
       );
       await tester.pumpAndSettle();
@@ -397,7 +397,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Number of 15 minute slots'),
+        find.widgetWithText(TextFormField, 'Number of 15-minute slots'),
         '4',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Save changes'));
@@ -422,7 +422,7 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, 'UPDATE'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Number of 15 minute slots'),
+        find.widgetWithText(TextFormField, 'Number of 15-minute slots'),
         '12',
       );
       await tester.tap(find.widgetWithText(ElevatedButton, 'Save changes'));

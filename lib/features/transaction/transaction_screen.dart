@@ -149,6 +149,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
           insured: _insured,
           totalFee: breakdown.total,
           createdBy: widget.user.email,
+          createdByUid: widget.user.uid,
           createdAt: DateTime.now(),
         ),
       );
@@ -298,7 +299,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           controller: _slotsController,
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
-                            labelText: 'Number of 15 minute slots',
+                            labelText: 'Number of 15-minute slots',
                             helperText: 'Between 1 and 8',
                             prefixIcon: Icon(Icons.timelapse_outlined),
                           ),

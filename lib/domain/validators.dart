@@ -33,7 +33,7 @@ class Validators {
       return 'Phone number is required.';
     }
     if (!RegExp(r'^[79][0-9]{7}$').hasMatch(text)) {
-      return 'Enter an 8 digit number starting with 7 or 9.';
+      return 'Enter an 8-digit number starting with 7 or 9.';
     }
     return null;
   }

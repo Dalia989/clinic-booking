@@ -119,10 +119,14 @@ void main() {
     final String staffEmail = 'reception+$stamp@alnoorclinic.om';
     final String seedEmail = 'records+$stamp@alnoorclinic.om';
 
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+    final UserCredential seedAccount =
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
       email: seedEmail,
       password: 'clinic24',
     );
+    // The rule binds ownership to the account identifier, so the seeded
+    // records have to carry the identifier of the account writing them.
+    final String seedUid = seedAccount.user!.uid;
 
     await repository.insert(
       Appointment(
@@ -137,6 +141,7 @@ void main() {
         insured: false,
         totalFee: 10.000,
         createdBy: seedEmail,
+        createdByUid: seedUid,
         createdAt: DateTime.now().subtract(const Duration(minutes: 20)),
       ),
     );
@@ -153,6 +158,7 @@ void main() {
         insured: true,
         totalFee: 6.400,
         createdBy: seedEmail,
+        createdByUid: seedUid,
         createdAt: DateTime.now().subtract(const Duration(minutes: 10)),
       ),
     );
@@ -216,7 +222,7 @@ void main() {
     await fill(tester, 'Patient name', 'Yousuf Al Balushi');
     await fill(tester, 'Clinic file number', 'AN3071');
     await fill(tester, 'Mobile number', '92223344');
-    await fill(tester, 'Number of 15 minute slots', '3');
+    await fill(tester, 'Number of 15-minute slots', '3');
     await settle(tester);
 
     // The date picker opens on today, which is inside the allowed range.
@@ -275,7 +281,7 @@ void main() {
     await settle(tester);
     await binding.takeScreenshot('16_update_edit_box');
 
-    await fill(tester, 'Number of 15 minute slots', '5');
+    await fill(tester, 'Number of 15-minute slots', '5');
     await settle(tester);
     await tapWidget(tester, find.widgetWithText(ElevatedButton, 'Save changes'));
     await settle(tester, frames: 28);
@@ -310,5 +316,79 @@ void main() {
     await binding.takeScreenshot('20_close_confirm');
     await tapWidget(tester, find.widgetWithText(TextButton, 'Cancel'));
     await settle(tester);
+  });
+
+  testWidgets('the security rules refuse the owner, another user and no user',
+      (WidgetTester tester) async {
+    // Unit 4 asked for exactly these three requests to be tried against the
+    // rules. Each one below is attempted for real against Cloud Firestore and
+    // each one is expected to fail, which is the point: a rule that has only
+    // been read is not a rule that has been tested.
+    final int stamp = DateTime.now().millisecondsSinceEpoch;
+    final CollectionReference<Map<String, dynamic>> collection =
+        FirebaseFirestore.instance.collection('appointments');
+
+    Map<String, dynamic> booking(String uid, String email) => <String, dynamic>{
+          'patientName': 'Rules Check',
+          'fileNumber': 'AN9001',
+          'phone': '91234567',
+          'department': 'General Medicine',
+          'date': DateTime.now().toIso8601String(),
+          'slots': 1,
+          'serviceType': 'general',
+          'insured': false,
+          'totalFee': 5.0,
+          'createdBy': email,
+          'createdByUid': uid,
+          'createdAt': DateTime.now().toIso8601String(),
+        };
+
+    // ---------------------------------------------------------- no user
+    await FirebaseAuth.instance.signOut();
+    await expectLater(
+      collection.add(booking('nobody', 'nobody@example.com')),
+      throwsA(isA<FirebaseException>().having(
+          (FirebaseException error) => error.code, 'code',
+          'permission-denied')),
+      reason: 'an unauthenticated caller must not be able to write',
+    );
+
+    // ------------------------------------------------- the owner, staff
+    final String staffEmail = 'rules+$stamp@alnoorclinic.om';
+    final UserCredential staff =
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: staffEmail,
+      password: 'clinic24',
+    );
+    final DocumentReference<Map<String, dynamic>> created =
+        await collection.add(booking(staff.user!.uid, staffEmail));
+    expect(created.id, isNotEmpty,
+        reason: 'the account that owns the record may create it');
+
+    // a field the application never writes is refused, even from staff
+    final Map<String, dynamic> injected =
+        booking(staff.user!.uid, staffEmail)..['role'] = 'admin';
+    await expectLater(
+      collection.add(injected),
+      throwsA(isA<FirebaseException>()),
+      reason: 'hasOnly must refuse a document carrying an unknown field',
+    );
+
+    // ----------------------------------------------------- another user
+    final String patientEmail = 'patient+$stamp@example.com';
+    await FirebaseAuth.instance.signOut();
+    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      email: patientEmail,
+      password: 'clinic24',
+    );
+    await expectLater(
+      created.delete(),
+      throwsA(isA<FirebaseException>().having(
+          (FirebaseException error) => error.code, 'code',
+          'permission-denied')),
+      reason: 'a patient account must not be able to delete a record',
+    );
+
+    await FirebaseAuth.instance.signOut();
   });
 }

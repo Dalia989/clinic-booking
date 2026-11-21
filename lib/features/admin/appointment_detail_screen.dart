@@ -389,7 +389,7 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
                   controller: _slotsController,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
-                    labelText: 'Number of 15 minute slots',
+                    labelText: 'Number of 15-minute slots',
                   ),
                   validator: (String? value) => Validators.slots(
                     value,

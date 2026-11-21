@@ -34,7 +34,7 @@ void main() {
     });
 
     test('TC-21 seven digits is refused', () {
-      expect(Validators.phone('9123456'), contains('8 digit'));
+      expect(Validators.phone('9123456'), contains('8-digit'));
     });
 
     test('TC-22 a number starting with 5 is refused', () {

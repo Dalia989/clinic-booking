@@ -19,6 +19,7 @@ class Appointment {
     required this.insured,
     required this.totalFee,
     this.createdBy = '',
+    this.createdByUid = '',
     this.createdAt,
   });
 
@@ -35,6 +36,14 @@ class Appointment {
   final bool insured;
   final double totalFee;
   final String createdBy;
+
+  /// The account identifier issued by Firebase Authentication.
+  ///
+  /// The email is kept for display, but ownership is bound to this instead.
+  /// An address can be changed; an identifier cannot, which is why the
+  /// security rule checks this field rather than the email.
+  final String createdByUid;
+
   final DateTime? createdAt;
 
   int get minutes => slots * 15;
@@ -51,6 +60,7 @@ class Appointment {
     bool? insured,
     double? totalFee,
     String? createdBy,
+    String? createdByUid,
     DateTime? createdAt,
   }) {
     return Appointment(
@@ -65,6 +75,7 @@ class Appointment {
       insured: insured ?? this.insured,
       totalFee: totalFee ?? this.totalFee,
       createdBy: createdBy ?? this.createdBy,
+      createdByUid: createdByUid ?? this.createdByUid,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -83,6 +94,7 @@ class Appointment {
       'insured': insured,
       'totalFee': totalFee,
       'createdBy': createdBy,
+      'createdByUid': createdByUid,
       'createdAt': (createdAt ?? DateTime.now()).toIso8601String(),
     };
   }
@@ -108,6 +120,7 @@ class Appointment {
       insured: (map['insured'] ?? false) as bool,
       totalFee: (map['totalFee'] as num?)?.toDouble() ?? 0,
       createdBy: (map['createdBy'] ?? '') as String,
+      createdByUid: (map['createdByUid'] ?? '') as String,
       createdAt: DateTime.tryParse((map['createdAt'] ?? '') as String),
     );
   }
