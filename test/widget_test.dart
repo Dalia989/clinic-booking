@@ -72,6 +72,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -85,6 +86,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -103,6 +105,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -122,6 +125,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -139,6 +143,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -157,7 +162,11 @@ void main() {
       final AppointmentRepository repository = LocalAppointmentRepository();
       await openScreen(
         tester,
-        TransactionScreen(user: receptionist, repository: repository),
+        TransactionScreen(
+          user: receptionist,
+          repository: repository,
+          authService: LocalAuthService(),
+        ),
       );
 
       await fillBookingForm(tester);
@@ -177,7 +186,11 @@ void main() {
       final AppointmentRepository repository = LocalAppointmentRepository();
       await openScreen(
         tester,
-        TransactionScreen(user: receptionist, repository: repository),
+        TransactionScreen(
+          user: receptionist,
+          repository: repository,
+          authService: LocalAuthService(),
+        ),
       );
 
       await fillBookingForm(tester, name: 'Yousuf Al Balushi', slots: '2');
@@ -202,6 +215,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -227,6 +241,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 
@@ -250,6 +265,7 @@ void main() {
         TransactionScreen(
           user: receptionist,
           repository: LocalAppointmentRepository(),
+          authService: LocalAuthService(),
         ),
       );
 

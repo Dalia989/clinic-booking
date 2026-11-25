@@ -11,6 +11,7 @@ import '../../data/auth_service.dart';
 import '../../domain/appointment.dart';
 import '../../domain/fee_calculator.dart';
 import '../../domain/validators.dart';
+import '../auth/login_screen.dart';
 import '../report/report_view_screen.dart';
 
 /// Transaction screen: Calculate, INSERT, Reset, REPORT VIEW and Close.
@@ -18,17 +19,38 @@ class TransactionScreen extends StatefulWidget {
   const TransactionScreen({
     required this.user,
     required this.repository,
+    required this.authService,
     super.key,
   });
 
   final ClinicUser user;
   final AppointmentRepository repository;
+  final AuthService authService;
 
   @override
   State<TransactionScreen> createState() => _TransactionScreenState();
 }
 
 class _TransactionScreenState extends State<TransactionScreen> {
+  /// Close on the web signs the account out and returns to the login screen,
+  /// which is what the dialog promises. The browser tab cannot be closed by
+  /// the application itself.
+  Future<void> _closeOnWeb() async {
+    await widget.authService.signOut();
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => LoginScreen(
+          authService: widget.authService,
+          appointmentRepository: widget.repository,
+        ),
+      ),
+      (Route<dynamic> route) => false,
+    );
+  }
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final FeeCalculator _calculator = const FeeCalculator();
 
@@ -411,8 +433,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                                   ? null
                                   : () => CloseAppAction.run(
                                         context,
-                                        onWeb: () =>
-                                            Navigator.of(context).pop(),
+                                        onWeb: _closeOnWeb,
                                       ),
                               icon: const Icon(Icons.power_settings_new),
                               label: const Text('Close'),

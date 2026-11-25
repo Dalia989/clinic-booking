@@ -94,6 +94,7 @@ class HomeScreen extends StatelessWidget {
                                   TransactionScreen(
                                 user: user,
                                 repository: appointmentRepository,
+                                authService: authService,
                               ),
                             ),
                           ),
@@ -125,6 +126,7 @@ class HomeScreen extends StatelessWidget {
                                 builder: (BuildContext context) => AdminScreen(
                                   user: user,
                                   repository: appointmentRepository,
+                                  authService: authService,
                                 ),
                               ),
                             ),

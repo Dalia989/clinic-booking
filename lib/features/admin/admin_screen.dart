@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../data/appointment_repository.dart';
 import '../../data/auth_service.dart';
 import '../../domain/appointment.dart';
+import '../auth/login_screen.dart';
 import '../report/report_view_screen.dart';
 import 'appointment_detail_screen.dart';
 
@@ -17,17 +18,38 @@ class AdminScreen extends StatefulWidget {
   const AdminScreen({
     required this.user,
     required this.repository,
+    required this.authService,
     super.key,
   });
 
   final ClinicUser user;
   final AppointmentRepository repository;
+  final AuthService authService;
 
   @override
   State<AdminScreen> createState() => _AdminScreenState();
 }
 
 class _AdminScreenState extends State<AdminScreen> {
+  /// Close on the web signs the account out and returns to the login screen,
+  /// which is what the dialog promises. The browser tab cannot be closed by
+  /// the application itself.
+  Future<void> _closeOnWeb() async {
+    await widget.authService.signOut();
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => LoginScreen(
+          authService: widget.authService,
+          appointmentRepository: widget.repository,
+        ),
+      ),
+      (Route<dynamic> route) => false,
+    );
+  }
+
   final DateFormat _dateFormat = DateFormat(Clinic.datePattern);
 
   List<Appointment> _records = const <Appointment>[];
@@ -256,7 +278,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   OutlinedButton.icon(
                     onPressed: () => CloseAppAction.run(
                       context,
-                      onWeb: () => Navigator.of(context).pop(),
+                      onWeb: _closeOnWeb,
                     ),
                     icon: const Icon(Icons.power_settings_new),
                     label: const Text('Close'),
