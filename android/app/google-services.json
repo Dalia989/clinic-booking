@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "806093567007",
+    "project_id": "clinic-booking-ddc3b",
+    "storage_bucket": "clinic-booking-ddc3b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:806093567007:android:80268a87b44e01a1a3912a",
+        "android_client_info": {
+          "package_name": "om.mec.comp30040.clinic_booking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa7XEziH-3dzFvUYjYs-LbPOT2-Cyoj6s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,18 +1,1 @@
-{
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "emulators": {
-    "auth": {
-      "port": 9099
-    },
-    "firestore": {
-      "port": 8080
-    },
-    "ui": {
-      "enabled": true,
-      "port": 4000
-    },
-    "singleProjectMode": true
-  }
-}
+{"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"port":9099},"firestore":{"port":8080},"ui":{"enabled":true,"port":4000},"singleProjectMode":true},"flutter":{"platforms":{"android":{"default":{"projectId":"clinic-booking-ddc3b","appId":"1:806093567007:android:80268a87b44e01a1a3912a","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"clinic-booking-ddc3b","configurations":{"android":"1:806093567007:android:80268a87b44e01a1a3912a","web":"1:806093567007:web:7238ba317a61c8e5a3912a"}}}}}}

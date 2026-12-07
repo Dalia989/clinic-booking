@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   const DefaultFirebaseOptions._();
 
-  static const String projectId = 'demo-clinic-booking';
 
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -24,19 +23,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'demo-api-key',
-    appId: '1:000000000000:web:0000000000000000000000',
-    messagingSenderId: '000000000000',
-    projectId: projectId,
-    authDomain: 'demo-clinic-booking.firebaseapp.com',
-    storageBucket: 'demo-clinic-booking.appspot.com',
+    apiKey: 'AIzaSyB3lgKV8OHySQ3OVyFPJpHNOuDtGNtfy2c',
+    appId: '1:806093567007:web:7238ba317a61c8e5a3912a',
+    messagingSenderId: '806093567007',
+    projectId: 'clinic-booking-ddc3b',
+    authDomain: 'clinic-booking-ddc3b.firebaseapp.com',
+    storageBucket: 'clinic-booking-ddc3b.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'demo-api-key',
-    appId: '1:000000000000:android:0000000000000000000000',
-    messagingSenderId: '000000000000',
-    projectId: projectId,
-    storageBucket: 'demo-clinic-booking.appspot.com',
+    apiKey: 'AIzaSyAa7XEziH-3dzFvUYjYs-LbPOT2-Cyoj6s',
+    appId: '1:806093567007:android:80268a87b44e01a1a3912a',
+    messagingSenderId: '806093567007',
+    projectId: 'clinic-booking-ddc3b',
+    storageBucket: 'clinic-booking-ddc3b.firebasestorage.app',
   );
 }
