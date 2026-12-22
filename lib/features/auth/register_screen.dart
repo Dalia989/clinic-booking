@@ -88,6 +88,120 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  Widget _title(BuildContext context) {
+    return Text(
+      'New patient registration',
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
+  }
+
+  Widget _nameField() {
+    return TextFormField(
+      controller: _nameController,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.next,
+      decoration: const InputDecoration(
+        labelText: 'Full name',
+        prefixIcon: Icon(Icons.person_outline),
+      ),
+      validator: Validators.name,
+    );
+  }
+
+  Widget _emailField() {
+    return TextFormField(
+      controller: _emailController,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      decoration: const InputDecoration(
+        labelText: 'Email',
+        prefixIcon: Icon(Icons.mail_outline),
+      ),
+      validator: Validators.email,
+    );
+  }
+
+  Widget _phoneField() {
+    return TextFormField(
+      controller: _phoneController,
+      keyboardType: TextInputType.phone,
+      textInputAction: TextInputAction.next,
+      decoration: const InputDecoration(
+        labelText: 'Mobile number',
+        hintText: '9xxxxxxx',
+        prefixIcon: Icon(Icons.phone_outlined),
+      ),
+      validator: Validators.phone,
+    );
+  }
+
+  Widget _passwordField() {
+    return TextFormField(
+      controller: _passwordController,
+      obscureText: true,
+      textInputAction: TextInputAction.next,
+      decoration: const InputDecoration(
+        labelText: 'Password',
+        helperText: 'At least 8 characters, letters and numbers',
+        prefixIcon: Icon(Icons.lock_outline),
+      ),
+      validator: Validators.password,
+    );
+  }
+
+  // Checked against whatever the password field holds at the moment the
+  // form is validated, not against a copy taken earlier.
+  Widget _confirmField() {
+    return TextFormField(
+      controller: _confirmController,
+      obscureText: true,
+      decoration: const InputDecoration(
+        labelText: 'Confirm password',
+        prefixIcon: Icon(Icons.lock_reset_outlined),
+      ),
+      validator: (String? value) =>
+          Validators.confirmPassword(value, _passwordController.text),
+    );
+  }
+
+  Widget _consentBox() {
+    return CheckboxListTile(
+      value: _acceptedTerms,
+      onChanged: (bool? value) =>
+          setState(() => _acceptedTerms = value ?? false),
+      controlAffinity: ListTileControlAffinity.leading,
+      contentPadding: EdgeInsets.zero,
+      title: const Text(
+        'The clinic may store my contact details for '
+        'appointment reminders.',
+        style: TextStyle(fontSize: 13),
+      ),
+    );
+  }
+
+  Widget _registerButton() {
+    return ElevatedButton(
+      onPressed: _busy ? null : _register,
+      child: _busy
+          ? const SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Text('Register'),
+    );
+  }
+
+  Widget _backToSignIn(BuildContext context) {
+    return TextButton(
+      onPressed: _busy ? null : () => Navigator.of(context).pop(),
+      child: const Text('I already have an account'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -107,108 +221,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Text(
-                          'New patient registration',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
+                        _title(context),
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        TextFormField(
-                          controller: _nameController,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Full name',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: Validators.name,
-                        ),
+                        _nameField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            prefixIcon: Icon(Icons.mail_outline),
-                          ),
-                          validator: Validators.email,
-                        ),
+                        _emailField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Mobile number',
-                            hintText: '9xxxxxxx',
-                            prefixIcon: Icon(Icons.phone_outlined),
-                          ),
-                          validator: Validators.phone,
-                        ),
+                        _phoneField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: true,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Password',
-                            helperText: 'At least 8 characters, letters and numbers',
-                            prefixIcon: Icon(Icons.lock_outline),
-                          ),
-                          validator: Validators.password,
-                        ),
+                        _passwordField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _confirmController,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Confirm password',
-                            prefixIcon: Icon(Icons.lock_reset_outlined),
-                          ),
-                          validator: (String? value) =>
-                              Validators.confirmPassword(
-                            value,
-                            _passwordController.text,
-                          ),
-                        ),
+                        _confirmField(),
                         const SizedBox(height: ClinicTheme.gapSmall),
-                        CheckboxListTile(
-                          value: _acceptedTerms,
-                          onChanged: (bool? value) =>
-                              setState(() => _acceptedTerms = value ?? false),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'The clinic may store my contact details for '
-                            'appointment reminders.',
-                            style: TextStyle(fontSize: 13),
-                          ),
-                        ),
+                        _consentBox(),
                         if (_failure != null) ...<Widget>[
                           const SizedBox(height: ClinicTheme.gapSmall),
                           FailureBanner(message: _failure!),
                         ],
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        ElevatedButton(
-                          onPressed: _busy ? null : _register,
-                          child: _busy
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text('Register'),
-                        ),
+                        _registerButton(),
                         const SizedBox(height: ClinicTheme.gapSmall),
-                        TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => Navigator.of(context).pop(),
-                          child: const Text('I already have an account'),
-                        ),
+                        _backToSignIn(context),
                       ],
                     ),
                   ),

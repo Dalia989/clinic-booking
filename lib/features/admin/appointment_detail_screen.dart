@@ -100,61 +100,11 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                'Stored record',
-                                style:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                            ),
-                            const Icon(
-                              Icons.lock_outline,
-                              size: 18,
-                              color: Color(0xFF6B7C7A),
-                            ),
-                          ],
-                        ),
+                        _heading(context),
                         const SizedBox(height: 4),
-                        const Text(
-                          'The fields are locked. Use the UPDATE button to '
-                          'open the edit box and change the booking.',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF6B7C7A),
-                          ),
-                        ),
+                        _lockNotice(),
                         const SizedBox(height: ClinicTheme.gapLarge),
-
-                        // Every field below is disabled on purpose.
-                        _lockedField('Record id', _record.id),
-                        _lockedField('Patient name', _record.patientName),
-                        _lockedField('Clinic file number', _record.fileNumber),
-                        _lockedField('Mobile number', _record.phone),
-                        _lockedField('Department', _record.department),
-                        _lockedField(
-                          'Appointment date',
-                          _dateFormat.format(_record.date),
-                        ),
-                        _lockedField(
-                          'Duration',
-                          '${Clinic.slotLabel(_record.slots)} '
-                          '(${Clinic.minuteLabel(_record.minutes)})',
-                        ),
-                        _lockedField(
-                          'Consultation type',
-                          _record.serviceType.label,
-                        ),
-                        _lockedField(
-                          'Insurance card',
-                          _record.insured ? 'Yes' : 'No',
-                        ),
-                        _lockedField(
-                          'Total fee',
-                          Clinic.money(_record.totalFee),
-                        ),
-
+                        ..._lockedFields(),
                         if (_error != null) ...<Widget>[
                           const SizedBox(height: ClinicTheme.gapSmall),
                           FailureBanner(message: _error!),
@@ -163,36 +113,8 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
                           const SizedBox(height: ClinicTheme.gapSmall),
                           SuccessBanner(message: _message!),
                         ],
-
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        Wrap(
-                          spacing: ClinicTheme.gapSmall,
-                          runSpacing: ClinicTheme.gapSmall,
-                          children: <Widget>[
-                            ElevatedButton.icon(
-                              onPressed: _saving ? null : _openEditDialog,
-                              icon: _saving
-                                  ? const SizedBox(
-                                      height: 16,
-                                      width: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.edit_outlined),
-                              label: const Text('UPDATE'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _saving
-                                  ? null
-                                  : () =>
-                                      Navigator.of(context).pop(_changed),
-                              icon: const Icon(Icons.arrow_back),
-                              label: const Text('Back to records'),
-                            ),
-                          ],
-                        ),
+                        _buttons(context),
                       ],
                     ),
                   ),
@@ -202,6 +124,82 @@ class _AppointmentDetailScreenState extends State<AppointmentDetailScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _heading(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            'Stored record',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        const Icon(
+          Icons.lock_outline,
+          size: 18,
+          color: Color(0xFF6B7C7A),
+        ),
+      ],
+    );
+  }
+
+  Widget _lockNotice() {
+    return const Text(
+      'The fields are locked. Use the UPDATE button to '
+      'open the edit box and change the booking.',
+      style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7C7A)),
+    );
+  }
+
+  // The whole record, read only. The brief asks for the fields to open
+  // disabled and for changes to go through a separate input box.
+  List<Widget> _lockedFields() {
+    return <Widget>[
+      _lockedField('Record id', _record.id),
+      _lockedField('Patient name', _record.patientName),
+      _lockedField('Clinic file number', _record.fileNumber),
+      _lockedField('Mobile number', _record.phone),
+      _lockedField('Department', _record.department),
+      _lockedField('Appointment date', _dateFormat.format(_record.date)),
+      _lockedField(
+        'Duration',
+        '${Clinic.slotLabel(_record.slots)} '
+        '(${Clinic.minuteLabel(_record.minutes)})',
+      ),
+      _lockedField('Consultation type', _record.serviceType.label),
+      _lockedField('Insurance card', _record.insured ? 'Yes' : 'No'),
+      _lockedField('Total fee', Clinic.money(_record.totalFee)),
+    ];
+  }
+
+  Widget _buttons(BuildContext context) {
+    return Wrap(
+      spacing: ClinicTheme.gapSmall,
+      runSpacing: ClinicTheme.gapSmall,
+      children: <Widget>[
+        ElevatedButton.icon(
+          onPressed: _saving ? null : _openEditDialog,
+          icon: _saving
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.edit_outlined),
+          label: const Text('UPDATE'),
+        ),
+        OutlinedButton.icon(
+          onPressed:
+              _saving ? null : () => Navigator.of(context).pop(_changed),
+          icon: const Icon(Icons.arrow_back),
+          label: const Text('Back to records'),
+        ),
+      ],
     );
   }
 
@@ -313,8 +311,75 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
     }
   }
 
+  // One text field, since all three in this box differ only by label,
+  // keyboard and rule.
+  Widget _field(
+    TextEditingController controller,
+    String label,
+    String? Function(String?) validate, {
+    TextInputType? keyboard,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboard,
+      decoration: InputDecoration(labelText: label),
+      validator: validate,
+    );
+  }
+
+  Widget _departmentField() {
+    return DropdownButtonFormField<String>(
+      initialValue: _department,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Department'),
+      items: <DropdownMenuItem<String>>[
+        for (final String d in Clinic.departments)
+          DropdownMenuItem<String>(value: d, child: Text(d)),
+      ],
+      onChanged: (String? v) =>
+          setState(() => _department = v ?? Clinic.departments.first),
+    );
+  }
+
+  Widget _serviceTypeField() {
+    return DropdownButtonFormField<ServiceType>(
+      initialValue: _serviceType,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Consultation type'),
+      items: <DropdownMenuItem<ServiceType>>[
+        for (final ServiceType t in ServiceType.values)
+          DropdownMenuItem<ServiceType>(
+            value: t,
+            child: Text(t.label, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (ServiceType? v) =>
+          setState(() => _serviceType = v ?? ServiceType.general),
+    );
+  }
+
+  Widget _datePicker() {
+    return InkWell(
+      onTap: _pickDate,
+      child: InputDecorator(
+        decoration: const InputDecoration(labelText: 'Appointment date'),
+        child: Text(_dateFormat.format(_date)),
+      ),
+    );
+  }
+
+  Widget _insuranceSwitch() {
+    return SwitchListTile(
+      value: _insured,
+      onChanged: (bool v) => setState(() => _insured = v),
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Insurance card', style: TextStyle(fontSize: 14)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    const SizedBox gap = SizedBox(height: ClinicTheme.gap);
     return AlertDialog(
       title: const Text('Edit appointment'),
       content: SizedBox(
@@ -325,84 +390,25 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Patient name'),
-                  validator: Validators.name,
+                _field(_nameController, 'Patient name', Validators.name),
+                gap,
+                _field(_phoneController, 'Mobile number', Validators.phone,
+                    keyboard: TextInputType.phone),
+                gap,
+                _departmentField(),
+                gap,
+                _datePicker(),
+                gap,
+                _field(
+                  _slotsController,
+                  'Number of 15-minute slots',
+                  (String? v) =>
+                      Validators.slots(v, maxSlots: Clinic.maxSlotsPerVisit),
+                  keyboard: TextInputType.number,
                 ),
-                const SizedBox(height: ClinicTheme.gap),
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Mobile number'),
-                  validator: Validators.phone,
-                ),
-                const SizedBox(height: ClinicTheme.gap),
-                DropdownButtonFormField<String>(
-                  initialValue: _department,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Department'),
-                  items: <DropdownMenuItem<String>>[
-                    for (final String department in Clinic.departments)
-                      DropdownMenuItem<String>(
-                        value: department,
-                        child: Text(department),
-                      ),
-                  ],
-                  onChanged: (String? value) => setState(
-                    () => _department = value ?? Clinic.departments.first,
-                  ),
-                ),
-                const SizedBox(height: ClinicTheme.gap),
-                InkWell(
-                  onTap: _pickDate,
-                  child: InputDecorator(
-                    decoration:
-                        const InputDecoration(labelText: 'Appointment date'),
-                    child: Text(_dateFormat.format(_date)),
-                  ),
-                ),
-                const SizedBox(height: ClinicTheme.gap),
-                TextFormField(
-                  controller: _slotsController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Number of 15-minute slots',
-                  ),
-                  validator: (String? value) => Validators.slots(
-                    value,
-                    maxSlots: Clinic.maxSlotsPerVisit,
-                  ),
-                ),
-                const SizedBox(height: ClinicTheme.gap),
-                DropdownButtonFormField<ServiceType>(
-                  initialValue: _serviceType,
-                  isExpanded: true,
-                  decoration:
-                      const InputDecoration(labelText: 'Consultation type'),
-                  items: <DropdownMenuItem<ServiceType>>[
-                    for (final ServiceType type in ServiceType.values)
-                      DropdownMenuItem<ServiceType>(
-                        value: type,
-                        child: Text(
-                          type.label,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (ServiceType? value) => setState(
-                    () => _serviceType = value ?? ServiceType.general,
-                  ),
-                ),
-                SwitchListTile(
-                  value: _insured,
-                  onChanged: (bool value) => setState(() => _insured = value),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Insurance card',
-                    style: TextStyle(fontSize: 14),
-                  ),
-                ),
+                gap,
+                _serviceTypeField(),
+                _insuranceSwitch(),
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: ClinicTheme.gapSmall),
                   FailureBanner(message: _error!),
@@ -417,10 +423,7 @@ class _EditAppointmentDialogState extends State<_EditAppointmentDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
-          onPressed: _save,
-          child: const Text('Save changes'),
-        ),
+        ElevatedButton(onPressed: _save, child: const Text('Save changes')),
       ],
     );
   }

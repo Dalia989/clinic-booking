@@ -32,6 +32,150 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
     setState(() => _pending = widget.repository.fetchAll());
   }
 
+  // The read failed. Say which store refused and offer the read again.
+  Widget _failure(Object? error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(ClinicTheme.gapLarge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            FailureBanner(
+              message: 'The appointment list could not be read from '
+                  '${widget.repository.backendLabel}. $error',
+            ),
+            const SizedBox(height: ClinicTheme.gap),
+            ElevatedButton(
+              onPressed: _reload,
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _nothingStored() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(ClinicTheme.gapLarge),
+        child: Text(
+          'No appointments have been booked yet.\n'
+          'Save one on the appointment screen and reload this view.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  // The strip above the list: how many records, what they come to, and
+  // which store they were read from.
+  Widget _summary(List<Appointment> records) {
+    final double totalBilled = records.fold<double>(
+      0,
+      (double sum, Appointment item) => sum + item.totalFee,
+    );
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFEAF4F2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ClinicTheme.gap,
+        vertical: 10,
+      ),
+      child: Text(
+        '${records.length} appointments · '
+        'total billed ${Clinic.money(totalBilled)} · read from '
+        '${widget.repository.backendLabel}',
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
+  // One stored appointment, name and fee on the first line.
+  Widget _recordCard(Appointment record) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ClinicTheme.gapSmall),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(ClinicTheme.gap),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      record.patientName,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  Text(
+                    Clinic.money(record.totalFee),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: ClinicTheme.tealDark,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'File ${record.fileNumber} · ${record.phone}',
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              Text(
+                '${record.department} · '
+                '${_dateFormat.format(record.date)} · '
+                '${Clinic.slotLabel(record.slots)} '
+                '(${record.minutes} min)',
+                style: const TextStyle(fontSize: 12.5),
+              ),
+              Text(
+                '${record.serviceType.label}'
+                '${record.insured ? ' · insured' : ''}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: Color(0xFF6B7C7A),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _recordList(List<Appointment> records) {
+    return Column(
+      children: <Widget>[
+        _summary(records),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(ClinicTheme.gap),
+            itemCount: records.length,
+            itemBuilder: (BuildContext context, int index) =>
+                _recordCard(records[index]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // The four states the read can be in, in the order they are reached.
+  Widget _bodyFor(AsyncSnapshot<List<Appointment>> snapshot) {
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (snapshot.hasError) {
+      return _failure(snapshot.error);
+    }
+    final List<Appointment> records = snapshot.data ?? const <Appointment>[];
+    if (records.isEmpty) {
+      return _nothingStored();
+    }
+    return _recordList(records);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,139 +195,8 @@ class _ReportViewScreenState extends State<ReportViewScreen> {
           builder: (
             BuildContext context,
             AsyncSnapshot<List<Appointment>> snapshot,
-          ) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(ClinicTheme.gapLarge),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      FailureBanner(
-                        message:
-                            'The appointment list could not be read from '
-                            '${widget.repository.backendLabel}. '
-                            '${snapshot.error}',
-                      ),
-                      const SizedBox(height: ClinicTheme.gap),
-                      ElevatedButton(
-                        onPressed: _reload,
-                        child: const Text('Try again'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            final List<Appointment> records =
-                snapshot.data ?? const <Appointment>[];
-
-            if (records.isEmpty) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(ClinicTheme.gapLarge),
-                  child: Text(
-                    'No appointments have been booked yet.\n'
-                    'Save one on the appointment screen and reload this view.',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              );
-            }
-
-            final double totalBilled = records.fold<double>(
-              0,
-              (double sum, Appointment item) => sum + item.totalFee,
-            );
-
-            return Column(
-              children: <Widget>[
-                Container(
-                  width: double.infinity,
-                  color: const Color(0xFFEAF4F2),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ClinicTheme.gap,
-                    vertical: 10,
-                  ),
-                  child: Text(
-                    '${records.length} appointments · '
-                    'total billed ${Clinic.money(totalBilled)} · read from '
-                    '${widget.repository.backendLabel}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(ClinicTheme.gap),
-                    itemCount: records.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final Appointment record = records[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: ClinicTheme.gapSmall,
-                        ),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(ClinicTheme.gap),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Row(
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: Text(
-                                        record.patientName,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium,
-                                      ),
-                                    ),
-                                    Text(
-                                      Clinic.money(record.totalFee),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: ClinicTheme.tealDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'File ${record.fileNumber} · '
-                                  '${record.phone}',
-                                  style: const TextStyle(fontSize: 12.5),
-                                ),
-                                Text(
-                                  '${record.department} · '
-                                  '${_dateFormat.format(record.date)} · '
-                                  '${Clinic.slotLabel(record.slots)} '
-                                  '(${record.minutes} min)',
-                                  style: const TextStyle(fontSize: 12.5),
-                                ),
-                                Text(
-                                  '${record.serviceType.label}'
-                                  '${record.insured ? ' · insured' : ''}',
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: Color(0xFF6B7C7A),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
+          ) =>
+              _bodyFor(snapshot),
         ),
       ),
     );

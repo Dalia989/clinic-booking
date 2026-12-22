@@ -152,6 +152,137 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  // Who is signed in, how many records, and which store they came from.
+  Widget _summaryBar() {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFEAF4F2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ClinicTheme.gap,
+        vertical: 10,
+      ),
+      child: Text(
+        'Signed in as ${widget.user.email} · '
+        '${_records.length} records in '
+        '${widget.repository.backendLabel}',
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
+  // A failure hides a success, because only one of the two can be the
+  // result of the action just taken.
+  Widget _banner() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        ClinicTheme.gap,
+        ClinicTheme.gap,
+        ClinicTheme.gap,
+        0,
+      ),
+      child: _error != null
+          ? FailureBanner(message: _error!)
+          : SuccessBanner(message: _message!),
+    );
+  }
+
+  Widget _emptyList() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(ClinicTheme.gapLarge),
+        child: Text(
+          'There are no appointments to manage yet.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  // One row: the patient, a line of detail, then open and DELETE.
+  Widget _recordTile(Appointment record) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ClinicTheme.gapSmall),
+      child: Card(
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: ClinicTheme.gap,
+            vertical: 6,
+          ),
+          title: Text(record.patientName),
+          subtitle: Text(
+            'File ${record.fileNumber} · '
+            '${record.department} · '
+            '${_dateFormat.format(record.date)} · '
+            '${Clinic.money(record.totalFee)}',
+            style: const TextStyle(fontSize: 12.5),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              IconButton(
+                tooltip: 'Open record',
+                icon: const Icon(Icons.edit_note_outlined),
+                onPressed: () => _openRecord(record),
+              ),
+              IconButton(
+                tooltip: 'DELETE',
+                color: ClinicTheme.danger,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _delete(record),
+              ),
+            ],
+          ),
+          onTap: () => _openRecord(record),
+        ),
+      ),
+    );
+  }
+
+  // Loading, then nothing stored, then the list.
+  Widget _recordArea() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_records.isEmpty) {
+      return _emptyList();
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(ClinicTheme.gap),
+      itemCount: _records.length,
+      itemBuilder: (BuildContext context, int index) =>
+          _recordTile(_records[index]),
+    );
+  }
+
+  Widget _actionBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(ClinicTheme.gap),
+      child: Wrap(
+        spacing: ClinicTheme.gapSmall,
+        runSpacing: ClinicTheme.gapSmall,
+        alignment: WrapAlignment.center,
+        children: <Widget>[
+          ElevatedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) =>
+                    ReportViewScreen(repository: widget.repository),
+              ),
+            ),
+            icon: const Icon(Icons.table_rows_outlined),
+            label: const Text('REPORT VIEW'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () =>
+                CloseAppAction.run(context, onWeb: _closeOnWeb),
+            icon: const Icon(Icons.power_settings_new),
+            label: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -168,124 +299,10 @@ class _AdminScreenState extends State<AdminScreen> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            Container(
-              width: double.infinity,
-              color: const Color(0xFFEAF4F2),
-              padding: const EdgeInsets.symmetric(
-                horizontal: ClinicTheme.gap,
-                vertical: 10,
-              ),
-              child: Text(
-                'Signed in as ${widget.user.email} · '
-                '${_records.length} records in '
-                '${widget.repository.backendLabel}',
-                style: const TextStyle(fontSize: 12),
-              ),
-            ),
-            if (_error != null || _message != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  ClinicTheme.gap,
-                  ClinicTheme.gap,
-                  ClinicTheme.gap,
-                  0,
-                ),
-                child: _error != null
-                    ? FailureBanner(message: _error!)
-                    : SuccessBanner(message: _message!),
-              ),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _records.isEmpty
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(ClinicTheme.gapLarge),
-                            child: Text(
-                              'There are no appointments to manage yet.',
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(ClinicTheme.gap),
-                          itemCount: _records.length,
-                          itemBuilder: (BuildContext context, int index) {
-                            final Appointment record = _records[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: ClinicTheme.gapSmall,
-                              ),
-                              child: Card(
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: ClinicTheme.gap,
-                                    vertical: 6,
-                                  ),
-                                  title: Text(record.patientName),
-                                  subtitle: Text(
-                                    'File ${record.fileNumber} · '
-                                    '${record.department} · '
-                                    '${_dateFormat.format(record.date)} · '
-                                    '${Clinic.money(record.totalFee)}',
-                                    style: const TextStyle(fontSize: 12.5),
-                                  ),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      IconButton(
-                                        tooltip: 'Open record',
-                                        icon: const Icon(
-                                          Icons.edit_note_outlined,
-                                        ),
-                                        onPressed: () => _openRecord(record),
-                                      ),
-                                      IconButton(
-                                        tooltip: 'DELETE',
-                                        color: ClinicTheme.danger,
-                                        icon: const Icon(
-                                          Icons.delete_outline,
-                                        ),
-                                        onPressed: () => _delete(record),
-                                      ),
-                                    ],
-                                  ),
-                                  onTap: () => _openRecord(record),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(ClinicTheme.gap),
-              child: Wrap(
-                spacing: ClinicTheme.gapSmall,
-                runSpacing: ClinicTheme.gapSmall,
-                alignment: WrapAlignment.center,
-                children: <Widget>[
-                  ElevatedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (BuildContext context) => ReportViewScreen(
-                          repository: widget.repository,
-                        ),
-                      ),
-                    ),
-                    icon: const Icon(Icons.table_rows_outlined),
-                    label: const Text('REPORT VIEW'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => CloseAppAction.run(
-                      context,
-                      onWeb: _closeOnWeb,
-                    ),
-                    icon: const Icon(Icons.power_settings_new),
-                    label: const Text('Close'),
-                  ),
-                ],
-              ),
-            ),
+            _summaryBar(),
+            if (_error != null || _message != null) _banner(),
+            Expanded(child: _recordArea()),
+            _actionBar(context),
           ],
         ),
       ),

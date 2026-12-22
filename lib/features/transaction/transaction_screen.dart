@@ -218,6 +218,204 @@ class _TransactionScreenState extends State<TransactionScreen> {
     }
   }
 
+  Widget _title(BuildContext context) {
+    return Text(
+      'Appointment details',
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
+  }
+
+  Widget _patientNameField() {
+    return TextFormField(
+      controller: _nameController,
+      textCapitalization: TextCapitalization.words,
+      decoration: const InputDecoration(
+        labelText: 'Patient name',
+        prefixIcon: Icon(Icons.person_outline),
+      ),
+      validator: Validators.name,
+    );
+  }
+
+  Widget _fileNumberField() {
+    return TextFormField(
+      controller: _fileController,
+      textCapitalization: TextCapitalization.characters,
+      decoration: const InputDecoration(
+        labelText: 'Clinic file number',
+        hintText: 'AN1042',
+        prefixIcon: Icon(Icons.badge_outlined),
+      ),
+      validator: Validators.fileNumber,
+    );
+  }
+
+  Widget _phoneField() {
+    return TextFormField(
+      controller: _phoneController,
+      keyboardType: TextInputType.phone,
+      decoration: const InputDecoration(
+        labelText: 'Mobile number',
+        hintText: '9xxxxxxx',
+        prefixIcon: Icon(Icons.phone_outlined),
+      ),
+      validator: Validators.phone,
+    );
+  }
+
+  // Changing any of the three pickers clears the last fee, so a total can
+  // never be shown for a visit the user has since edited.
+  Widget _departmentField() {
+    return DropdownButtonFormField<String>(
+      initialValue: _department,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Department',
+        prefixIcon: Icon(Icons.medical_services_outlined),
+      ),
+      items: <DropdownMenuItem<String>>[
+        for (final String department in Clinic.departments)
+          DropdownMenuItem<String>(
+            value: department,
+            child: Text(department),
+          ),
+      ],
+      onChanged: (String? value) => setState(() {
+        _department = value ?? Clinic.departments.first;
+        _breakdown = null;
+      }),
+    );
+  }
+
+  Widget _datePicker() {
+    return InkWell(
+      onTap: _pickDate,
+      borderRadius: BorderRadius.circular(10),
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'Appointment date',
+          prefixIcon: Icon(Icons.calendar_today_outlined),
+        ),
+        child: Text(
+          _date == null ? 'Choose a date' : _dateFormat.format(_date!),
+        ),
+      ),
+    );
+  }
+
+  Widget _slotsField() {
+    return TextFormField(
+      controller: _slotsController,
+      keyboardType: TextInputType.number,
+      decoration: const InputDecoration(
+        labelText: 'Number of 15-minute slots',
+        helperText: 'Between 1 and 8',
+        prefixIcon: Icon(Icons.timelapse_outlined),
+      ),
+      validator: (String? value) =>
+          Validators.slots(value, maxSlots: Clinic.maxSlotsPerVisit),
+    );
+  }
+
+  Widget _serviceTypeField() {
+    return DropdownButtonFormField<ServiceType>(
+      initialValue: _serviceType,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'Consultation type',
+        helperText: '${Clinic.money(_serviceType.feePerSlot)} per slot',
+        prefixIcon: const Icon(Icons.healing_outlined),
+      ),
+      items: <DropdownMenuItem<ServiceType>>[
+        for (final ServiceType type in ServiceType.values)
+          DropdownMenuItem<ServiceType>(
+            value: type,
+            child: Text(type.label, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (ServiceType? value) => setState(() {
+        _serviceType = value ?? ServiceType.general;
+        _breakdown = null;
+      }),
+    );
+  }
+
+  Widget _insuranceSwitch() {
+    return SwitchListTile(
+      value: _insured,
+      onChanged: (bool value) => setState(() {
+        _insured = value;
+        _breakdown = null;
+      }),
+      contentPadding: EdgeInsets.zero,
+      title: const Text(
+        'Patient holds a clinic insurance card',
+        style: TextStyle(fontSize: 14),
+      ),
+      subtitle: Text(
+        'Applies a '
+        '${(Clinic.insuranceDiscountRate * 100).round()}% discount',
+        style: const TextStyle(fontSize: 12),
+      ),
+    );
+  }
+
+  void _openReportView(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            ReportViewScreen(repository: widget.repository),
+      ),
+    );
+  }
+
+  // The five triggers this screen owns. Every one is disabled while a save
+  // is in flight, so a record cannot be written twice.
+  Widget _buttonBar(BuildContext context) {
+    return Wrap(
+      spacing: ClinicTheme.gapSmall,
+      runSpacing: ClinicTheme.gapSmall,
+      children: <Widget>[
+        ElevatedButton.icon(
+          onPressed: _saving ? null : _calculate,
+          icon: const Icon(Icons.calculate_outlined),
+          label: const Text('Calculate'),
+        ),
+        ElevatedButton.icon(
+          onPressed: _saving ? null : _insert,
+          icon: _saving
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.save_outlined),
+          label: const Text('INSERT'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _saving ? null : _reset,
+          icon: const Icon(Icons.restart_alt),
+          label: const Text('Reset'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _saving ? null : () => _openReportView(context),
+          icon: const Icon(Icons.table_rows_outlined),
+          label: const Text('REPORT VIEW'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _saving
+              ? null
+              : () => CloseAppAction.run(context, onWeb: _closeOnWeb),
+          icon: const Icon(Icons.power_settings_new),
+          label: const Text('Close'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -237,137 +435,22 @@ class _TransactionScreenState extends State<TransactionScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Text(
-                          'Appointment details',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
+                        _title(context),
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        TextFormField(
-                          controller: _nameController,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Patient name',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: Validators.name,
-                        ),
+                        _patientNameField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _fileController,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                            labelText: 'Clinic file number',
-                            hintText: 'AN1042',
-                            prefixIcon: Icon(Icons.badge_outlined),
-                          ),
-                          validator: Validators.fileNumber,
-                        ),
+                        _fileNumberField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(
-                            labelText: 'Mobile number',
-                            hintText: '9xxxxxxx',
-                            prefixIcon: Icon(Icons.phone_outlined),
-                          ),
-                          validator: Validators.phone,
-                        ),
+                        _phoneField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        DropdownButtonFormField<String>(
-                          initialValue: _department,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Department',
-                            prefixIcon: Icon(Icons.medical_services_outlined),
-                          ),
-                          items: <DropdownMenuItem<String>>[
-                            for (final String department in Clinic.departments)
-                              DropdownMenuItem<String>(
-                                value: department,
-                                child: Text(department),
-                              ),
-                          ],
-                          onChanged: (String? value) => setState(() {
-                            _department = value ?? Clinic.departments.first;
-                            _breakdown = null;
-                          }),
-                        ),
+                        _departmentField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        InkWell(
-                          onTap: _pickDate,
-                          borderRadius: BorderRadius.circular(10),
-                          child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'Appointment date',
-                              prefixIcon: Icon(Icons.calendar_today_outlined),
-                            ),
-                            child: Text(
-                              _date == null
-                                  ? 'Choose a date'
-                                  : _dateFormat.format(_date!),
-                            ),
-                          ),
-                        ),
+                        _datePicker(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _slotsController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Number of 15-minute slots',
-                            helperText: 'Between 1 and 8',
-                            prefixIcon: Icon(Icons.timelapse_outlined),
-                          ),
-                          validator: (String? value) => Validators.slots(
-                            value,
-                            maxSlots: Clinic.maxSlotsPerVisit,
-                          ),
-                        ),
+                        _slotsField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        DropdownButtonFormField<ServiceType>(
-                          initialValue: _serviceType,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                            labelText: 'Consultation type',
-                            helperText:
-                                '${Clinic.money(_serviceType.feePerSlot)} '
-                                'per slot',
-                            prefixIcon: const Icon(Icons.healing_outlined),
-                          ),
-                          items: <DropdownMenuItem<ServiceType>>[
-                            for (final ServiceType type in ServiceType.values)
-                              DropdownMenuItem<ServiceType>(
-                                value: type,
-                                child: Text(
-                                  type.label,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (ServiceType? value) => setState(() {
-                            _serviceType = value ?? ServiceType.general;
-                            _breakdown = null;
-                          }),
-                        ),
-                        SwitchListTile(
-                          value: _insured,
-                          onChanged: (bool value) => setState(() {
-                            _insured = value;
-                            _breakdown = null;
-                          }),
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Patient holds a clinic insurance card',
-                            style: TextStyle(fontSize: 14),
-                          ),
-                          subtitle: Text(
-                            'Applies a '
-                            '${(Clinic.insuranceDiscountRate * 100).round()}% '
-                            'discount',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-
+                        _serviceTypeField(),
+                        _insuranceSwitch(),
                         if (_breakdown != null) ...<Widget>[
                           const SizedBox(height: ClinicTheme.gapSmall),
                           _FeeSummary(breakdown: _breakdown!),
@@ -380,66 +463,10 @@ class _TransactionScreenState extends State<TransactionScreen> {
                           const SizedBox(height: ClinicTheme.gap),
                           SuccessBanner(message: _success!),
                         ],
-
                         const SizedBox(height: ClinicTheme.gapLarge),
                         const Divider(),
                         const SizedBox(height: ClinicTheme.gapSmall),
-
-                        // The buttons this screen owns.
-                        Wrap(
-                          spacing: ClinicTheme.gapSmall,
-                          runSpacing: ClinicTheme.gapSmall,
-                          children: <Widget>[
-                            ElevatedButton.icon(
-                              onPressed: _saving ? null : _calculate,
-                              icon: const Icon(Icons.calculate_outlined),
-                              label: const Text('Calculate'),
-                            ),
-                            ElevatedButton.icon(
-                              onPressed: _saving ? null : _insert,
-                              icon: _saving
-                                  ? const SizedBox(
-                                      height: 16,
-                                      width: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.save_outlined),
-                              label: const Text('INSERT'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _saving ? null : _reset,
-                              icon: const Icon(Icons.restart_alt),
-                              label: const Text('Reset'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _saving
-                                  ? null
-                                  : () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (BuildContext context) =>
-                                              ReportViewScreen(
-                                            repository: widget.repository,
-                                          ),
-                                        ),
-                                      ),
-                              icon: const Icon(Icons.table_rows_outlined),
-                              label: const Text('REPORT VIEW'),
-                            ),
-                            OutlinedButton.icon(
-                              onPressed: _saving
-                                  ? null
-                                  : () => CloseAppAction.run(
-                                        context,
-                                        onWeb: _closeOnWeb,
-                                      ),
-                              icon: const Icon(Icons.power_settings_new),
-                              label: const Text('Close'),
-                            ),
-                          ],
-                        ),
+                        _buttonBar(context),
                       ],
                     ),
                   ),

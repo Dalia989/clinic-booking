@@ -77,6 +77,104 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // The screen title and the line under it.
+  Widget _title() {
+    return Text(
+      'Appointment booking',
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
+  }
+
+  Widget _tagline() {
+    return Text(
+      Clinic.tagline,
+      style: Theme.of(context).textTheme.bodyMedium,
+    );
+  }
+
+  Widget _emailField() {
+    return TextFormField(
+      controller: _emailController,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      decoration: const InputDecoration(
+        labelText: 'Email',
+        hintText: 'name@example.com',
+        prefixIcon: Icon(Icons.mail_outline),
+      ),
+      validator: Validators.email,
+    );
+  }
+
+  // The eye button on the right flips _hidePassword, nothing else.
+  Widget _passwordField() {
+    return TextFormField(
+      controller: _passwordController,
+      obscureText: _hidePassword,
+      decoration: InputDecoration(
+        labelText: 'Password',
+        prefixIcon: const Icon(Icons.lock_outline),
+        suffixIcon: IconButton(
+          tooltip: _hidePassword ? 'Show password' : 'Hide password',
+          icon: Icon(
+            _hidePassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
+          onPressed: () => setState(() => _hidePassword = !_hidePassword),
+        ),
+      ),
+      validator: (String? value) =>
+          (value ?? '').isEmpty ? 'Password is required.' : null,
+      onFieldSubmitted: (_) => _signIn(),
+    );
+  }
+
+  // While a sign in is in flight the button shows a spinner and refuses taps.
+  Widget _signInButton() {
+    return ElevatedButton(
+      onPressed: _busy ? null : _signIn,
+      child: _busy
+          ? const SizedBox(
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Text('Sign in'),
+    );
+  }
+
+  Widget _registerButton() {
+    return OutlinedButton(
+      onPressed: _busy ? null : _openRegisterScreen,
+      child: const Text('Create an account'),
+    );
+  }
+
+  void _openRegisterScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => RegisterScreen(
+          authService: widget.authService,
+          appointmentRepository: widget.appointmentRepository,
+        ),
+      ),
+    );
+  }
+
+  // Names the store the app is really running on, so a misconfigured
+  // Firebase cannot pass unnoticed during a demonstration.
+  Widget _storeLabel() {
+    return Text(
+      'Data store: ${widget.appointmentRepository.backendLabel}',
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 11, color: Color(0xFF6B7C7A)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,97 +194,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Text(
-                          'Appointment booking',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
+                        _title(),
                         const SizedBox(height: 4),
-                        Text(
-                          Clinic.tagline,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
+                        _tagline(),
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            hintText: 'name@example.com',
-                            prefixIcon: Icon(Icons.mail_outline),
-                          ),
-                          validator: Validators.email,
-                        ),
+                        _emailField(),
                         const SizedBox(height: ClinicTheme.gap),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _hidePassword,
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              tooltip: _hidePassword
-                                  ? 'Show password'
-                                  : 'Hide password',
-                              icon: Icon(
-                                _hidePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () => setState(
-                                () => _hidePassword = !_hidePassword,
-                              ),
-                            ),
-                          ),
-                          validator: (String? value) =>
-                              (value ?? '').isEmpty
-                                  ? 'Password is required.'
-                                  : null,
-                          onFieldSubmitted: (_) => _signIn(),
-                        ),
+                        _passwordField(),
                         if (_failure != null) ...<Widget>[
                           const SizedBox(height: ClinicTheme.gap),
                           FailureBanner(message: _failure!),
                         ],
                         const SizedBox(height: ClinicTheme.gapLarge),
-                        ElevatedButton(
-                          onPressed: _busy ? null : _signIn,
-                          child: _busy
-                              ? const SizedBox(
-                                  height: 18,
-                                  width: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text('Sign in'),
-                        ),
+                        _signInButton(),
                         const SizedBox(height: ClinicTheme.gapSmall),
-                        OutlinedButton(
-                          onPressed: _busy
-                              ? null
-                              : () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (BuildContext context) =>
-                                          RegisterScreen(
-                                        authService: widget.authService,
-                                        appointmentRepository:
-                                            widget.appointmentRepository,
-                                      ),
-                                    ),
-                                  ),
-                          child: const Text('Create an account'),
-                        ),
+                        _registerButton(),
                         const SizedBox(height: ClinicTheme.gap),
-                        Text(
-                          'Data store: ${widget.appointmentRepository.backendLabel}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF6B7C7A),
-                          ),
-                        ),
+                        _storeLabel(),
                       ],
                     ),
                   ),

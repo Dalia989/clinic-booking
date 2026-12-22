@@ -40,11 +40,133 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  void _openTransaction(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => TransactionScreen(
+          user: user,
+          repository: appointmentRepository,
+          authService: authService,
+        ),
+      ),
+    );
+  }
+
+  void _openReportView(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            ReportViewScreen(repository: appointmentRepository),
+      ),
+    );
+  }
+
+  void _openAdmin(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => AdminScreen(
+          user: user,
+          repository: appointmentRepository,
+          authService: authService,
+        ),
+      ),
+    );
+  }
+
+  Widget _welcome(BuildContext context) {
     final String greetingName =
         user.displayName.isEmpty ? user.email : user.displayName;
+    return Text(
+      'Welcome, $greetingName',
+      style: Theme.of(context).textTheme.headlineSmall,
+    );
+  }
 
+  Widget _roleLine(BuildContext context) {
+    return Text(
+      user.isAdmin
+          ? 'Signed in as clinic staff.'
+          : 'Signed in as a patient.',
+      style: Theme.of(context).textTheme.bodyMedium,
+    );
+  }
+
+  // The third card only exists for staff. That is the visible half of the
+  // role rule; firestore.rules is the half that actually refuses the write.
+  List<Widget> _cards(BuildContext context) {
+    return <Widget>[
+      _ActionCard(
+        icon: Icons.event_available_outlined,
+        title: 'Book an appointment',
+        description: 'Transaction screen: enter the visit, calculate '
+            'the fee and save the record.',
+        onTap: () => _openTransaction(context),
+      ),
+      _ActionCard(
+        icon: Icons.table_rows_outlined,
+        title: 'Report view',
+        description: 'Display every appointment stored in the database.',
+        onTap: () => _openReportView(context),
+      ),
+      if (user.isAdmin)
+        _ActionCard(
+          icon: Icons.manage_accounts_outlined,
+          title: 'Manage records',
+          description: 'Admin screen: update or delete a stored appointment.',
+          onTap: () => _openAdmin(context),
+        ),
+    ];
+  }
+
+  // Narrow screens stack the cards, wide ones lay them side by side.
+  Widget _cardArea() {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final List<Widget> cards = _cards(context);
+        if (constraints.maxWidth > 520) {
+          return Wrap(
+            spacing: ClinicTheme.gap,
+            runSpacing: ClinicTheme.gap,
+            children: <Widget>[
+              for (final Widget card in cards)
+                SizedBox(width: 290, child: card),
+            ],
+          );
+        }
+        return Column(
+          children: <Widget>[
+            for (final Widget card in cards)
+              Padding(
+                padding: const EdgeInsets.only(bottom: ClinicTheme.gap),
+                child: card,
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _closeButton(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: () =>
+          CloseAppAction.run(context, onWeb: () => _signOut(context)),
+      icon: const Icon(Icons.power_settings_new),
+      label: const Text('Close'),
+    );
+  }
+
+  Widget _footer() {
+    return Text(
+      '${Clinic.name} · data store: '
+      '${appointmentRepository.backendLabel} · sign-in: '
+      '${authService.backendLabel}',
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 11, color: Color(0xFF6B7C7A)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: ClinicAppBar(
         screenTitle: user.isAdmin ? 'Reception desk' : 'Patient home',
@@ -65,119 +187,15 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(
-                    'Welcome, $greetingName',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                  _welcome(context),
                   const SizedBox(height: 4),
-                  Text(
-                    user.isAdmin
-                        ? 'Signed in as clinic staff.'
-                        : 'Signed in as a patient.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+                  _roleLine(context),
                   const SizedBox(height: ClinicTheme.gapLarge),
-
-                  LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints constraints) {
-                      final bool wide = constraints.maxWidth > 520;
-                      final List<Widget> cards = <Widget>[
-                        _ActionCard(
-                          icon: Icons.event_available_outlined,
-                          title: 'Book an appointment',
-                          description:
-                              'Transaction screen: enter the visit, calculate '
-                              'the fee and save the record.',
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (BuildContext context) =>
-                                  TransactionScreen(
-                                user: user,
-                                repository: appointmentRepository,
-                                authService: authService,
-                              ),
-                            ),
-                          ),
-                        ),
-                        _ActionCard(
-                          icon: Icons.table_rows_outlined,
-                          title: 'Report view',
-                          description:
-                              'Display every appointment stored in the '
-                              'database.',
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (BuildContext context) =>
-                                  ReportViewScreen(
-                                repository: appointmentRepository,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (user.isAdmin)
-                          _ActionCard(
-                            icon: Icons.manage_accounts_outlined,
-                            title: 'Manage records',
-                            description:
-                                'Admin screen: update or delete a stored '
-                                'appointment.',
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (BuildContext context) => AdminScreen(
-                                  user: user,
-                                  repository: appointmentRepository,
-                                  authService: authService,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ];
-
-                      if (!wide) {
-                        return Column(
-                          children: <Widget>[
-                            for (final Widget card in cards)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: ClinicTheme.gap,
-                                ),
-                                child: card,
-                              ),
-                          ],
-                        );
-                      }
-
-                      return Wrap(
-                        spacing: ClinicTheme.gap,
-                        runSpacing: ClinicTheme.gap,
-                        children: <Widget>[
-                          for (final Widget card in cards)
-                            SizedBox(width: 290, child: card),
-                        ],
-                      );
-                    },
-                  ),
-
+                  _cardArea(),
                   const SizedBox(height: ClinicTheme.gapLarge),
-                  OutlinedButton.icon(
-                    onPressed: () => CloseAppAction.run(
-                      context,
-                      onWeb: () => _signOut(context),
-                    ),
-                    icon: const Icon(Icons.power_settings_new),
-                    label: const Text('Close'),
-                  ),
+                  _closeButton(context),
                   const SizedBox(height: ClinicTheme.gap),
-                  Text(
-                    '${Clinic.name} · data store: '
-                    '${appointmentRepository.backendLabel} · sign-in: '
-                    '${authService.backendLabel}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF6B7C7A),
-                    ),
-                  ),
+                  _footer(),
                 ],
               ),
             ),
